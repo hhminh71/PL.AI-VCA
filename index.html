@@ -1,474 +1,885 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz App - Cảng HKQT Cần Thơ</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .active-tab {
-            background-color: #dc2626 !important; /* Đỏ */
-            font-weight: bold;
-            box-shadow: 0 0 15px 3px rgba(255, 255, 255, 0.95); /* Hào quang trắng */
-            color: white;
-            z-index: 10;
-            transform: scale(1.01);
-        }
-        .highlight { background-color: yellow; color: black; }
-        /* Ép nén siêu tối đa chiều dọc */
-        .compact-q { padding: 4px 2px; margin-bottom: 2px; border-bottom: 1px solid #e5e7eb; }
-        .compact-opt { padding: 1px 2px; margin: 0; line-height: 1.1; display: flex; align-items: flex-start; gap: 4px; cursor: pointer; }
-        .compact-opt input { margin-top: 2px; flex-shrink: 0; cursor: pointer; }
-        .q-title { font-weight: bold; margin-bottom: 2px; line-height: 1.1; }
-    </style>
-</head>
-<body class="bg-gray-50 text-gray-900 font-sans antialiased text-sm">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chữ Ký Email Chuẩn ACV - Huỳnh Hữu Minh</title>
 
-<!-- Header (Full-width) -->
-<div class="bg-blue-900 text-white py-1 px-2 shadow-md relative z-40">
-    <div class="max-w-5xl mx-auto flex flex-col justify-center">
-        <div class="text-[0.65rem] md:text-xs uppercase text-left tracking-tight">TỔNG CÔNG TY CẢNG HÀNG KHÔNG VIỆT NAM - CTCP</div>
-        <div class="text-xs md:text-[0.85rem] font-bold uppercase tracking-[0.06em] md:tracking-[0.14em] text-left leading-tight">CẢNG HÀNG KHÔNG QUỐC TẾ CẦN THƠ</div>
-        <div class="text-[0.7rem] md:text-sm text-left leading-tight mt-[1px]">Huấn luyện Đào tạo Cảng HKQT Cần Thơ</div>
-    </div>
-</div>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-<!-- Container Desktop giới hạn độ rộng -->
-<div class="max-w-5xl mx-auto px-1 relative">
-    
-    <!-- Tiêu đề chính -->
-    <h1 class="text-[15px] md:text-lg font-bold text-center my-1 text-blue-900 uppercase">Khẩn Nguy Sân Bay - Mức Độ Trung Cấp</h1>
-    
-    <!-- Hệ thống Tab (Sticky) -->
-    <div class="flex gap-1 bg-gray-300 p-1 rounded sticky top-0 z-30 shadow-sm border-b border-gray-400">
-        <button id="tab-test" class="flex-1 py-1 text-center bg-gray-200 rounded transition-all active-tab text-xs md:text-sm" onclick="switchTab('test')">Thi Thử (40)</button>
-        <button id="tab-review" class="flex-1 py-1 text-center bg-gray-200 rounded transition-all text-xs md:text-sm" onclick="switchTab('review')">Ôn Tập (Full)</button>
-    </div>
+  <!-- Google Fonts: Montserrat, Monda (chuẩn nhận diện ACV) & Inter (giao diện) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Monda:wght@400;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- TAB 1: THI THỬ -->
-    <div id="content-test" class="mt-1">
-        <!-- Khu vực Timer và Nút bấm (Sticky) -->
-        <div class="sticky top-[34px] bg-white z-20 border-b pb-1 mb-1 shadow-sm flex justify-between items-center px-1">
-            <div class="font-bold text-red-600 text-lg md:text-xl tracking-widest drop-shadow-sm" id="timer">40:00</div>
-            <div class="flex gap-1">
-                <button id="btn-submit" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-[2px] rounded font-bold text-xs md:text-sm shadow" onclick="submitTest()">Nộp Bài</button>
-                <button id="btn-retry" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-[2px] rounded font-bold text-xs md:text-sm shadow hidden" onclick="startTest()">Làm Lại</button>
-            </div>
-        </div>
-        
-        <div id="test-score" class="hidden text-center font-bold text-base md:text-lg bg-blue-100 text-blue-800 rounded py-1 mb-1"></div>
-        <div id="test-container" class="flex flex-col gap-0 pb-10"></div>
-        
-        <!-- Nút Nộp bài / Làm lại (Dưới cùng) -->
-        <div class="flex gap-1 justify-center my-2 pb-4">
-            <button id="btn-submit-bottom" class="bg-blue-600 text-white px-8 py-2 rounded font-bold shadow-md" onclick="submitTest()">Nộp Bài</button>
-            <button id="btn-retry-bottom" class="bg-yellow-500 text-white px-8 py-2 rounded font-bold shadow-md hidden" onclick="startTest()">Làm Lại</button>
-        </div>
-    </div>
+  <!-- html2canvas để xuất file ảnh PNG chất lượng cao -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-    <!-- TAB 2: ÔN TẬP -->
-    <div id="content-review" class="mt-1 hidden pb-10">
-        <!-- Thanh Tìm kiếm (Sticky) -->
-        <div class="sticky top-[34px] bg-gray-100 z-20 p-1 border-b shadow-sm mb-1">
-            <input type="text" id="search-box" class="w-full border border-gray-400 p-[4px] rounded text-sm leading-none focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" placeholder="🔍 Tìm kiếm câu hỏi hoặc đáp án..." onkeyup="handleSearch()">
-        </div>
-        <div id="review-container" class="flex flex-col gap-0"></div>
-    </div>
-    
-</div>
-
-<script>
-// ==========================================
-// 1. DỮ LIỆU RAW TEXT (Template String)
-// ==========================================
-const rawText = `Câu 1: Một tàu bay bị gãy càng, nằm bất động trên đường cất hạ cánh nhưng không còn nguy cơ cháy và toàn bộ người trên tàu đã được sơ tán. Tài liệu tác nghiệp nào phải được ưu tiên kích hoạt để giải phóng đường cất hạ cánh?
-ĐÁP ÁN ĐÚNG: Phương án di dời tàu bay mất khả năng di chuyển
-Câu 2: Khi xây dựng phương án xử lý hành vi can thiệp bất hợp pháp tại cảng, tài liệu nào đóng vai trò căn cứ trực tiếp nhất?
-ĐÁP ÁN ĐÚNG: Kế hoạch khẩn nguy can thiệp bất hợp pháp của A08
-Câu 3: Cảng đã có đủ lực lượng nội bộ nhưng vẫn ký quy chế phối hợp với Công an, Quân đội, bệnh viện và lực lượng kiểm soát an ninh hàng không. Lý do phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Đảm bảo tính chủ động và tận dụng tối đa nguồn lực hiệp đồng khi tình huống vượt khả năng nội bộ
-Câu 4: Một tàu bay gặp nạn cách điểm quy chiếu sân bay 7,6 km. Nhận định nào chính xác nhất về vùng trách nhiệm tìm kiếm, cứu nạn của Cảng?
-ĐÁP ÁN ĐÚNG: Thuộc trong vùng trách nhiệm tìm kiếm, cứu nạn của cảng
-Câu 5: Một tàu bay rơi tại vị trí cách điểm quy chiếu sân bay 8,4 km. Phân loại nào phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Tai nạn ngoài vùng trách nhiệm tìm kiếm, cứu nạn của cảng
-Câu 6: Tổ bay thông báo nghi ngờ có bất thường hệ thống càng, nhưng hệ thống dự phòng vẫn hoạt động và tổ bay chưa gặp khó khăn khi hạ cánh. Cấp độ phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Khẩn nguy tại chỗ
-Câu 7: Tàu bay tiếp cận hạ cánh, phát tín hiệu khẩn nguy do hỏng hệ thống thủy lực và tổ bay yêu cầu trợ giúp mặt đất. Phân loại nào chính xác nhất?
-ĐÁP ÁN ĐÚNG: Khẩn nguy hoàn toàn
-Câu 8: Điểm khác biệt quan trọng nhất giữa “khẩn nguy tại chỗ” và “khẩn nguy hoàn toàn” là gì?
-ĐÁP ÁN ĐÚNG: Khẩn nguy hoàn toàn phản ánh nguy cơ nghiêm trọng hơn, mức sẵn sàng cao hơn và có yêu cầu trợ giúp mặt đất
-Câu 9: Một người cố ý cung cấp thông tin giả về bom trên tàu bay, khiến chuyến bay phải hủy cất cánh và đe dọa an toàn hành khách. Hành vi này thuộc nhóm nào?
-ĐÁP ÁN ĐÚNG: Can thiệp bất hợp pháp cấp độ 1
-Câu 10: Một đối tượng dùng vũ lực vượt hàng rào để xâm nhập trạm thiết bị dẫn đường, nhưng chưa chiếm đoạt tàu bay. Phân loại nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Cấp độ 1 vì xâm nhập bằng vũ lực vào công trình hàng không dân dụng
-Câu 11: Hai tình huống xảy ra đồng thời: đối tượng A đưa vật phẩm nguy hiểm vào khu vực hạn chế nhằm phạm tội; đối tượng B cưỡng đoạt tàu bay. Phân loại đúng là gì?
-ĐÁP ÁN ĐÚNG: A cấp độ 1, B cấp độ 2
-Câu 12: Hành vi nào dưới đây thuộc cấp độ 2? (a. Cố ý vi phạm quy định khai thác cảng, b. Cung cấp thông tin sai uy hiếp an toàn, c. Bắt giữ con tin trong tàu bay, d. Xâm nhập bằng vũ lực vào công trình hàng không)
-ĐÁP ÁN ĐÚNG: Bắt giữ con tin trong tàu bay / Cấp độ 2
-Câu 13: Một tàu bay bị điều khiển có chủ ý lao vào công trình hàng không nhằm gây thiệt hại nghiêm trọng cho người và tài sản. Cách phân loại phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Can thiệp bất hợp pháp cấp độ 2
-Câu 14: Một sự kiện xảy ra trong quá trình khai thác tàu bay, uy hiếp an toàn nhưng không có người chết, bị thương nặng, hư hỏng kết cấu nghiêm trọng hoặc mất tích tàu bay. Phân loại phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Sự cố tàu bay
-Câu 15: Khi xác định khung thời gian pháp lý của tai nạn tàu bay, mốc bắt đầu và kết thúc nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Từ khi bất kỳ người nào lên tàu bay với ý định thực hiện chuyến bay đến khi tất cả mọi người đã rời tàu bay
-Câu 16: Một tàu bay mất liên lạc và không thể tiếp cận được sau khi hết nhiên liệu dự kiến. Không có bằng chứng trực tiếp về thương vong hoặc hư hỏng. Yếu tố nào đủ để xem xét là tai nạn tàu bay?
-ĐÁP ÁN ĐÚNG: Tàu bay bị mất tích hoặc hoàn toàn không thể tiếp cận
-Câu 17: Xe kéo tàu bay va vào xe phục vụ trên sân đỗ, làm gián đoạn khai thác nhưng không tác động đến kết cấu tàu bay. Tình huống phù hợp nhất với nhóm nào?
-ĐÁP ÁN ĐÚNG: Sự cố mặt đất
-Câu 18: Một thùng hàng nguy hiểm bị rò rỉ trong quá trình bốc dỡ, hơi hóa chất lan sang khu vực làm việc và đe dọa sức khỏe nhân viên. Phân loại trực tiếp nhất là gì?
-ĐÁP ÁN ĐÚNG: Sự cố đổ vỡ hàng nguy hiểm
-Câu 19: Khi tình huống vượt quá phạm vi xử lý thông thường và cần phối hợp với Ban Chỉ đạo phòng, chống khủng bố cùng Ban Chỉ huy phòng thủ dân sự địa phương, chủ thể nào có vai trò làm việc trực tiếp?
-ĐÁP ÁN ĐÚNG: Giám đốc cảng hàng không
-Câu 20: Trong giai đoạn đầu, Đơn vị điều hành sân bay tiếp nhận tin về tàu bay nghi ngờ hỏng càng. Chuỗi hành động nào phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Tiếp nhận thông tin, xác định cấp độ, phối hợp bay thông trường khi cần và thực hiện báo động theo lệnh
-Câu 21: Trong trường hợp bay thông trường để quan sát càng tàu bay, phương án phối hợp nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Tổ bay, Đài kiểm soát không lưu và đơn vị kỹ thuật phối hợp, sử dụng phương tiện quan sát thích hợp
-Câu 22: Sau tai nạn, cơ quan có thẩm quyền yêu cầu tạm thời đóng một phần sân bay. Đơn vị điều hành sân bay phải làm gì?
-ĐÁP ÁN ĐÚNG: Phối hợp triển khai việc đóng, mở theo yêu cầu của cơ quan có thẩm quyền
-Câu 23: Trong xử lý hiện trường, nhiệm vụ nào không thuộc Đơn vị điều hành sân bay? (a. Tổ chức sơ cứu, phân loại và đưa nạn nhân đi bệnh viện, b. Thống kê nạn nhân để báo cáo chỉ huy, c. Quyết định pháp lý cuối cùng về công bố đóng cửa sân bay, d. Thu thập thông tin, tài liệu và lưu trữ hồ sơ)
-ĐÁP ÁN ĐÚNG: Quyết định pháp lý cuối cùng về công bố đóng cửa sân bay
-Câu 24: Sau sơ tán, một nhóm hành khách không bị thương cần nơi nghỉ, nước uống, chiếu sáng, điều hòa và phương tiện liên lạc. Đơn vị nào chịu trách nhiệm trực tiếp nhất?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác ga
-Câu 25: Đám cháy xảy ra trong nhà ga. Việc cô lập nguồn điện và khí gas tại khu vực cháy thuộc nhóm nhiệm vụ nào?
-ĐÁP ÁN ĐÚNG: Kỹ thuật và cô lập an toàn của đơn vị khai thác ga
-Câu 26: Lực lượng cứu hộ cần một tuyến tiếp cận tạm thời trong khu bay và một nhà bạt để làm cơ sở hoạt động. Đơn vị nào phù hợp nhất để chủ trì bố trí?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác khu bay
-Câu 27: Sau tai nạn, đường lăn và đèn tín hiệu bị hư hỏng do tàu bay. Nhiệm vụ khôi phục ban đầu thuộc đơn vị nào?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác khu bay
-Câu 28: Nội dung phát ngôn báo chí sau sự cố nên được triển khai theo cách nào?
-ĐÁP ÁN ĐÚNG: Phòng Văn phòng hỗ trợ Giám đốc, dự thảo thông cáo theo chỉ đạo
-Câu 29: Đơn vị nào chịu trách nhiệm tiếp đón thân nhân hành khách của chuyến bay khẩn nguy?
-ĐÁP ÁN ĐÚNG: Văn phòng cảng phối hợp hãng hàng không tổ chức tiếp đón
-Câu 30: Đơn vị nào có nhiệm vụ gồm kiểm tra tính sẵn sàng thiết bị, quay phim chụp ảnh, thu thập chứng cứ và làm thư ký họp bình giảng?
-ĐÁP ÁN ĐÚNG: Phòng An toàn và Kiểm soát chất lượng
-Câu 31: Chi phí khẩn nguy đã phát sinh và cần thanh quyết toán với hãng hàng không. Đơn vị nào chịu trách nhiệm trực tiếp nhất?
-ĐÁP ÁN ĐÚNG: Phòng Tài chính – Kế toán
-Câu 32: Cơ quan nào vừa là đầu mối liên lạc chính thức với Cục Hàng không Việt Nam, vừa có thẩm quyền quyết định hoặc chủ động việc tạm thời đóng, mở sân bay theo pháp luật?
-ĐÁP ÁN ĐÚNG: Cảng vụ hàng không
-Câu 33: Tại Trung tâm khẩn nguy, khi cần duy trì liên lạc trực tiếp với tổ bay từ Trung tâm khẩn nguy, bố trí nào phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Bố trí kiểm soát viên không lưu tại Trung tâm khẩn nguy
-Câu 34: Tàu bay thực hiện bay thông trường để đánh giá trục trặc càng. Đơn vị quản lý bay có trách nhiệm nào?
-ĐÁP ÁN ĐÚNG: Thông báo kênh bộ đàm, phối hợp kỹ thuật quan sát và điều hành ưu tiên hạ cánh an toàn
-Câu 35: Danh sách tổ bay, hành khách, và tình trạng thiết bị an toàn là những hồ sơ mà hãng hàng không phải ưu tiên cung cấp để hỗ trợ cứu nạn?
-ĐÁP ÁN ĐÚNG: Đúng (hoặc Sai theo slide - lưu ý: đáp án trong slide ghi Sai cho câu này, sẽ giữ nguyên theo hình ảnh)
-Câu 36: Trên tàu bay gặp nạn có hàng nguy hiểm. Hành động nào phải thực hiện sớm nhất trong chuỗi báo động?
-ĐÁP ÁN ĐÚNG: Thông báo hàng nguy hiểm cho Đài kiểm soát không lưu
-Câu 37: Một hành khách bị thương được chuyển đến bệnh viện. Hãng hàng không phải tổ chức theo dõi như thế nào?
-ĐÁP ÁN ĐÚNG: Cử người đi theo xe cấp cứu để theo dõi, thống kê tình trạng nạn nhân
-Câu 38: Hãng hàng không có tàu bay khẩn nguy chỉ định người phát ngôn chính thức để trả lời báo chí và công bố chính sách hỗ trợ?
-ĐÁP ÁN ĐÚNG: Đúng
-Câu 39: Hộp đen FDR/CVR sau tai nạn phải được xử lý theo nguyên tắc nào?
-ĐÁP ÁN ĐÚNG: Đơn vị kỹ thuật hoặc hãng phối hợp bảo quản và bàn giao cho cơ quan chức năng sớm nhất có thể
-Câu 40: Sau khi hành khách đã rời tàu bay, đơn vị phục vụ mặt đất phải ưu tiên chuỗi nhiệm vụ nào?
-ĐÁP ÁN ĐÚNG: Sơ tán khách và hàng hóa; hướng dẫn tại khu tiếp nhận; cung cấp danh sách, tài liệu và chứng cứ phục vụ điều tra
-Câu 41: Khi lực lượng cứu nạn cần xác định vị trí cưa cắt khẩn cấp trên thân tàu bay, đơn vị nào phải cung cấp sơ đồ kỹ thuật và chỉ dẫn?
-ĐÁP ÁN ĐÚNG: Đơn vị sửa chữa, bảo dưỡng tàu bay
-Câu 42: Hàng nguy hiểm đã được đưa khỏi hiện trường nhưng cần tập kết, giám sát vận chuyển và cách ly. Đơn vị phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Đơn vị Kho hàng
-Câu 43: Đơn vị nào Duy trì trật tự, kiểm soát việc ghi hình và ngăn rò rỉ thông tin?
-ĐÁP ÁN ĐÚNG: Lực lượng kiểm soát An ninh hàng không
-Câu 44: Nhiệm vụ nào thể hiện rõ nhất vai trò “phong tỏa nhưng vẫn bảo đảm cứu nạn” của lực lượng kiểm soát ANHK?
-ĐÁP ÁN ĐÚNG: Thiết lập vành đai, bảo vệ hiện trường, đồng thời hướng dẫn lực lượng ứng cứu ra vào theo quy định
-Câu 45: Lực lượng cứu nạn cần di chuyển quanh ranh giới sân bay để tiếp cận xử lý khẩn cấp. Tuyến đường phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Tuyến đường vành đai
-Câu 46: Trường hợp cần cơ động lực lượng trực tiếp trong khu vực hoạt động bay, hạ tầng nào có thể được sử dụng theo phương án điều hành?
-ĐÁP ÁN ĐÚNG: Hệ thống đường lăn và đường cất hạ cánh, khi được kiểm soát và điều hành phù hợp
-Câu 47: Cơ sở nào không được xem là một trong những nhóm trang thiết bị, khu vực tối thiểu?
-ĐÁP ÁN ĐÚNG: Phòng họp báo dành cho truyền thông quốc tế
-Câu 48: Đặc điểm quan trọng nhất của khu vực xử lý bom mìn là gì?
-ĐÁP ÁN ĐÚNG: Xây bằng vật liệu chuyên dụng, ở vị trí biệt lập và cách xa công trình trọng yếu
-Câu 49: Chức năng nào phản ánh đúng nhất vai trò của Trung tâm khẩn nguy?
-ĐÁP ÁN ĐÚNG: Cơ quan chỉ đạo, chỉ huy, phối hợp điều hành các lực lượng trong và ngoài ngành hàng không tại cảng
-Câu 50: Cấu trúc chỉ huy nào đúng theo sơ đồ Trung tâm khẩn nguy?
-ĐÁP ÁN ĐÚNG: Giám đốc cảng là Chỉ huy trưởng; bên dưới có các Phó Chỉ huy trưởng và hai nhánh nội bộ – hiệp đồng
-Câu 51: Điểm khác nhau chủ yếu giữa Trung tâm khẩn nguy ở cảng cấp 1 và cảng cấp 2, cấp 3 là gì?
-ĐÁP ÁN ĐÚNG: Cảng cấp 1 thường có sở chỉ huy riêng, lực lượng chuyên trách đầy đủ; cảng nhỏ hơn có thể giao thường trực cho đơn vị điều hành hoặc trực ban và sử dụng nhiều lực lượng địa phương
-Câu 52: Sở chỉ huy dã chiến (lưu động) phải được bố trí theo nguyên tắc nào? (a. Càng gần tàu bay càng tốt..., b. Ở vị trí an toàn, quan sát tốt và ở đầu hướng gió, c. Trong nhà ga..., d. Tại vị trí tập kết...)
-ĐÁP ÁN ĐÚNG: Ở vị trí an toàn, quan sát tốt và ở đầu hướng gió
-Câu 53: Ai đảm nhiệm vai trò Chỉ huy trưởng hiện trường?
-ĐÁP ÁN ĐÚNG: Trực Giám đốc Trung tâm Điều hành sân bay
-Câu 54: Trong cứu nạn tàu bay, hành động nào thể hiện đúng nhất nhiệm vụ của lực lượng cứu nạn, cứu hộ?
-ĐÁP ÁN ĐÚNG: Dùng thiết bị chuyên dụng, cưa cắt tàu bay và mở cửa thoát hiểm để cứu người, hành lý, hàng hóa, bưu gửi
-Câu 55: Trung tâm khẩn nguy và Chỉ huy trưởng hiện trường khác nhau căn bản ở điểm nào?
-ĐÁP ÁN ĐÚNG: Trung tâm khẩn nguy chỉ đạo ở cấp chiến lược, còn Chỉ huy trưởng hiện trường điều hành tác chiến trực tiếp tại địa điểm tai nạn
-Câu 56: Một hành khách không bị thương cần ăn, nghỉ và phương tiện đi lại; thân nhân cần được tiếp nhận ở khu vực riêng. Nhóm đơn vị nào có trách nhiệm phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác ga bố trí nhu cầu thiết yếu; hãng hàng không và Văn phòng cảng phối hợp tiếp thân nhân
-Câu 57: Sau khi ứng phó khẩn nguy, việc duy trì hoạt động liên tục bao gồm những công tác như: khôi phục, kiểm tra, bổ sung?
-ĐÁP ÁN ĐÚNG: Sai (theo đáp án từ slide)
-Câu 58: Thứ tự năm bước xử lý tình huống khẩn nguy nào chính xác nhất?
-ĐÁP ÁN ĐÚNG: Tiếp nhận nguồn tin → đánh giá, phân loại → báo cáo, thông báo và triển khai → thực hiện phương án → kết thúc, tổng hợp và lưu trữ
-Câu 59: Một thông tin ban đầu về tàu bay khẩn nguy đã được tiếp nhận. Phương án xử lý tổng thể nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Thu thập loại tàu bay, số hiệu chuyến bay, mức độ hỏng hóc, số người và hàng nguy hiểm; đối chiếu kế hoạch để phân loại; báo cáo, phát lệnh; thực hiện theo hệ thống chỉ huy; kết thúc bằng bàn giao, báo cáo và lưu trữ chứng cứ
-Câu 60: Nghị định về cảng hàng không và bãi cất, hạ cánh có hiệu lực / số hiệu là gì?
-ĐÁP ÁN ĐÚNG: 205/2026/NĐ-CP
-Câu 61: Việc điều tra sự cố, tai nạn liên quan đến tàu bay dân dụng được quy định tại Nghị định nào?
-ĐÁP ÁN ĐÚNG: 221/2026/NĐ-CP
-Câu 62: Đại diện lãnh đạo Công an cửa khẩu là Phó chỉ huy trưởng Trung tâm khẩn nguy sân bay?
-ĐÁP ÁN ĐÚNG: Đúng
-Câu 63: Để ứng phó các tình huống khẩn nguy tàu bay bị sự cố/tai nạn, công tác tổ chức ứng phó khẩn nguy tại các cảng hàng không, sân bay được tổ chức như thế nào?
-ĐÁP ÁN ĐÚNG: Thành lập Trung tâm khẩn nguy để chỉ đạo chỉ huy ứng phó`;
-
-// ==========================================
-// 2. PARSE LOGIC (Regex, Tự động tạo đáp án nhiễu)
-// ==========================================
-let questions = [];
-let allCorrectAnswers = [];
-
-function parseData() {
-    const blocks = rawText.split(/Câu \d+:/).filter(b => b.trim() !== '');
-    
-    blocks.forEach((block, index) => {
-        const parts = block.split('ĐÁP ÁN ĐÚNG:');
-        if (parts.length < 2) return;
-        
-        let qText = parts[0].trim();
-        let correctAns = parts[1].trim();
-        let options = [];
-        
-        // Trích xuất các option A, B, C, D nếu nằm trong ngoặc của câu hỏi (VD: Câu 12)
-        const optMatch = qText.match(/\(([a-e]\.\s.*)\)/i);
-        if (optMatch) {
-            const optStr = optMatch[1];
-            const splitOpts = optStr.split(/,\s*[a-e]\.\s/i);
-            splitOpts[0] = splitOpts[0].replace(/^[a-e]\.\s/i, '');
-            options = splitOpts.map(o => o.trim());
-            qText = qText.replace(optMatch[0], '').trim(); 
-        }
-        
-        // Nếu là dạng câu hỏi Đúng/Sai (Câu 35, 38, 57, 62)
-        if ((correctAns.toLowerCase().startsWith('đúng') || correctAns.toLowerCase().startsWith('sai')) 
-             && (correctAns.length < 35)) {
-             options = ["Đúng", "Sai"];
-             correctAns = correctAns.split('(')[0].trim();
-        }
-        
-        allCorrectAnswers.push(correctAns);
-        
-        questions.push({
-            id: index + 1,
-            question: qText,
-            correct: correctAns,
-            originalOptions: options
-        });
-    });
-    
-    // Tự động thêm distractors cho các câu không có 4 options sẵn
-    questions.forEach(q => {
-        if (q.originalOptions.length === 0) {
-            let opts = [q.correct];
-            let attempts = 0;
-            while(opts.length < 4 && attempts < 100) {
-                let randomAns = allCorrectAnswers[Math.floor(Math.random() * allCorrectAnswers.length)];
-                if (!opts.includes(randomAns) && randomAns !== "Đúng" && randomAns !== "Sai") {
-                    opts.push(randomAns);
-                }
-                attempts++;
-            }
-            q.options = opts.sort(() => Math.random() - 0.5);
-        } else if (q.originalOptions.length === 2) {
-             q.options = q.originalOptions;
-        } else {
-            let hasCorrect = q.originalOptions.some(o => o.toLowerCase().includes(q.correct.toLowerCase()));
-            if (!hasCorrect) q.originalOptions[0] = q.correct;
-            q.options = q.originalOptions; 
-        }
-    });
-}
-parseData();
-
-// ==========================================
-// 3. UI STATE & APP LOGIC
-// ==========================================
-const letters = ['A', 'B', 'C', 'D', 'E'];
-let isReviewRendered = false;
-let testQuestions = [];
-let timerInterval;
-let timeLeft = 40 * 60;
-let isSubmitted = false;
-
-function switchTab(tab) {
-    document.getElementById('tab-test').classList.remove('active-tab');
-    document.getElementById('tab-review').classList.remove('active-tab');
-    document.getElementById('content-test').classList.add('hidden');
-    document.getElementById('content-review').classList.add('hidden');
-    
-    document.getElementById('tab-' + tab).classList.add('active-tab');
-    document.getElementById('content-' + tab).classList.remove('hidden');
-    
-    if (tab === 'review' && !isReviewRendered) {
-        renderReview();
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
     }
-}
+    .sig-font-primary {
+      font-family: 'Monda', 'Montserrat', Arial, sans-serif;
+    }
+    .sig-font-heading {
+      font-family: 'Montserrat', 'Monda', Arial, sans-serif;
+    }
+    /* Tùy chỉnh thanh cuộn gọn gàng */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-function startTest() {
-    clearInterval(timerInterval);
-    timeLeft = 40 * 60;
-    isSubmitted = false;
-    
-    document.getElementById('test-score').classList.add('hidden');
-    document.getElementById('btn-submit').classList.remove('hidden');
-    document.getElementById('btn-submit-bottom').classList.remove('hidden');
-    document.getElementById('btn-retry').classList.add('hidden');
-    document.getElementById('btn-retry-bottom').classList.add('hidden');
-    
-    updateTimerDisplay();
-    
-    // Bốc ngẫu nhiên 40 câu
-    let shuffled = [...questions].sort(() => Math.random() - 0.5);
-    testQuestions = shuffled.slice(0, 40);
-    
-    const container = document.getElementById('test-container');
-    container.innerHTML = '';
-    
-    testQuestions.forEach((q, idx) => {
-        let html = `<div class="compact-q" id="test-q-${idx}">
-            <div class="q-title">Câu ${idx + 1}: ${q.question}</div>`;
-        q.options.forEach((opt, optIdx) => {
-            let letter = letters[optIdx];
-            html += `<label class="compact-opt hover:bg-gray-100 rounded">
-                <input type="radio" name="q-${idx}" value="${optIdx}">
-                <span><b>${letter}.</b> ${opt}</span>
-            </label>`;
-        });
-        html += `</div>`;
-        container.innerHTML += html;
-    });
-    
-    timerInterval = setInterval(() => {
-        timeLeft--;
-        updateTimerDisplay();
-        if (timeLeft <= 0) submitTest();
-    }, 1000);
-}
+  <!-- Thanh tiêu đề ứng dụng -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E429A] via-[#0088CE] to-[#00B2A9] flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">
+          ACV
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+            Tạo Chữ Ký Email Chuẩn ACV
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            Cảng Hàng không Quốc tế Cần Thơ • Chuẩn nhận diện Tổng công ty
+          </p>
+        </div>
+      </div>
 
-function updateTimerDisplay() {
-    let m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
-    let s = (timeLeft % 60).toString().padStart(2, '0');
-    document.getElementById('timer').innerText = `${m}:${s}`;
-}
+      <!-- Nút Cài đặt dành cho Admin -->
+      <button
+        id="btnOpenSettings"
+        type="button"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-medium transition shrink-0"
+        title="Cài đặt đường dẫn Logo (Admin)"
+      >
+        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden sm:inline">Cài đặt</span>
+      </button>
+    </div>
+  </header>
 
-function submitTest() {
-    if(isSubmitted) return;
-    isSubmitted = true;
-    clearInterval(timerInterval);
-    
-    document.getElementById('btn-submit').classList.add('hidden');
-    document.getElementById('btn-submit-bottom').classList.add('hidden');
-    document.getElementById('btn-retry').classList.remove('hidden');
-    document.getElementById('btn-retry-bottom').classList.remove('hidden');
-    
-    let score = 0;
-    testQuestions.forEach((q, idx) => {
-        let selected = document.querySelector(`input[name="q-${idx}"]:checked`);
-        let qDiv = document.getElementById(`test-q-${idx}`);
-        let labels = qDiv.querySelectorAll('label');
-        
-        let correctIdx = q.options.findIndex(o => o === q.correct || q.correct.includes(o) || o.includes(q.correct));
-        if(correctIdx === -1) correctIdx = 0; 
-        
-        labels.forEach(l => {
-            let inp = l.querySelector('input');
-            inp.disabled = true;
-            if(parseInt(inp.value) === correctIdx) {
-                l.classList.add('bg-green-200', 'font-bold');
-                l.innerHTML += ' <span class="text-green-700">✔️</span>';
-            }
-        });
-        
-        if (selected) {
-            if (parseInt(selected.value) === correctIdx) {
-                score++;
-            } else {
-                selected.parentElement.classList.add('bg-red-200');
-                selected.parentElement.innerHTML += ' <span class="text-red-700">✖️</span>';
-            }
-        }
-    });
-    
-    let scoreDiv = document.getElementById('test-score');
-    scoreDiv.innerText = `Điểm của bạn: ${score} / 40`;
-    scoreDiv.classList.remove('hidden');
-    
-    // Lưu LocalStorage
-    let hs = Math.max(score, localStorage.getItem('quiz_high_score_khcb') || 0);
-    localStorage.setItem('quiz_high_score_khcb', hs);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+  <!-- Nội dung chính 2 cột đáp ứng mọi kích thước màn hình -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-function renderReview() {
-    const container = document.getElementById('review-container');
-    if (container.children.length > 0) return; // Fix Bug Render nhiều lần
-    
-    let renderHTML = "";
-    questions.forEach((q) => {
-        let correctIdx = q.options.findIndex(o => o === q.correct || q.correct.includes(o) || o.includes(q.correct));
-        if(correctIdx === -1) correctIdx = 0;
-        
-        let html = `<div class="compact-q review-item">
-            <div class="q-title review-text">Câu ${q.id}: ${q.question}</div>`;
-        q.options.forEach((opt, optIdx) => {
-            let letter = letters[optIdx];
-            let isCorrect = (optIdx === correctIdx);
-            let bgClass = isCorrect ? 'bg-green-100 font-bold text-gray-900 border-l-[3px] border-green-500' : 'text-gray-500 opacity-70';
-            let mark = isCorrect ? ' <span class="text-green-700">✔️</span>' : '';
-            html += `<div class="compact-opt ${bgClass} review-text pl-1">
-                <span><b>${letter}.</b> ${opt}${mark}</span>
-            </div>`;
-        });
-        html += `</div>`;
-        renderHTML += html;
-    });
-    container.innerHTML = renderHTML;
-    isReviewRendered = true;
-}
+    <!-- CỘT TRÁI: Bảng nhập và tùy chỉnh thông tin -->
+    <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+      <!-- Chọn ngôn ngữ & mẫu -->
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <span class="text-sm font-semibold text-slate-800">Thông tin chữ ký</span>
+        <div class="inline-flex rounded-xl bg-slate-100 p-1">
+          <button id="btnLangVi" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#1E429A] text-white shadow-sm">
+            Tiếng Việt
+          </button>
+          <button id="btnLangEn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+            English
+          </button>
+        </div>
+      </div>
 
-// Logic Lọc từ khóa realtime (KHÔNG DẤU, Highlight)
-function handleSearch() {
-    let rawKw = document.getElementById('search-box').value.trim();
-    let kw = removeAccents(rawKw.toLowerCase());
-    let items = document.querySelectorAll('.review-item');
-    
-    const removeHighlight = (el) => {
-        el.innerHTML = el.innerHTML.replace(/<span class="highlight">(.*?)<\/span>/gi, '$1');
+      <!-- Chọn Logo & kích thước (ẩn khu vực nhập link khỏi giao diện ngoài) -->
+      <div class="space-y-3 bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+          Chọn Logo Đơn Vị
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnLogoCanTho" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-[#1E429A] text-white border-[#1E429A] shadow-sm">
+            Logo 1: VCA (Cần Thơ)
+          </button>
+          <button id="btnLogoAcv" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+            Logo 2: ACV (Tổng CTy)
+          </button>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5">
+            <span class="font-medium">Kích thước Logo (canh trái)</span>
+            <span id="logoScaleValue" class="font-bold text-[#1E429A]">70%</span>
+          </div>
+          <input
+            id="inputLogoScale"
+            type="range"
+            min="45"
+            max="100"
+            value="70"
+            class="w-full accent-[#1E429A] cursor-pointer"
+          />
+        </div>
+      </div>
+
+      <!-- Nhóm thông tin cá nhân -->
+      <div class="space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#1E429A]">
+          1. Thông tin cá nhân
+        </h2>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Họ và tên</label>
+          <input id="inputName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Chức danh</label>
+            <input id="inputTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Phòng / Ban</label>
+            <input id="inputDept" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Số điện thoại cá nhân</label>
+            <input id="inputMobile" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+            <input id="inputEmail" type="email" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Nhóm thông tin đơn vị -->
+      <div class="space-y-3 pt-2 border-t border-slate-100">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#00B2A9]">
+          2. Thông tin đơn vị công tác
+        </h2>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Tên đơn vị</label>
+          <input id="inputOfficeName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2A9]/30 focus:border-[#00B2A9]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Địa chỉ (Dòng 1)</label>
+          <input id="inputAddress1" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2A9]/30 focus:border-[#00B2A9]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Địa chỉ (Dòng 2)</label>
+          <input id="inputAddress2" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2A9]/30 focus:border-[#00B2A9]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tel đơn vị</label>
+            <input id="inputOfficeTel" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2A9]/30 focus:border-[#00B2A9]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Fax đơn vị</label>
+            <input id="inputOfficeFax" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2A9]/30 focus:border-[#00B2A9]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Website</label>
+            <input id="inputWebsite" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2A9]/30 focus:border-[#00B2A9]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Ghi chú bảo mật -->
+      <div class="space-y-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Ghi chú bảo mật</label>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+            <input id="inputShowDisclaimer" type="checkbox" checked class="rounded accent-[#1E429A]" />
+            Hiển thị
+          </label>
+        </div>
+        <textarea
+          id="inputDisclaimer"
+          rows="3"
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: Khu vực xem trước trực tiếp & xuất chữ ký -->
+    <section class="lg:col-span-7 space-y-5">
+      <!-- Thanh nút xuất -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">Xem trước chữ ký thực tế</h2>
+          <p class="text-xs text-slate-500">Chuẩn bộ màu ACV (#1E429A &amp; #00B2A9) • Font Montserrat / Monda</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnCopyHtml"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#00B2A9] hover:bg-[#009991] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Sao chép dán Gmail
+          </button>
+          <button
+            id="btnDownloadPng"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E429A] hover:bg-[#16337a] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Tải ảnh PNG
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung xem trước chữ ký (vùng chụp PNG) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 overflow-x-auto">
+        <div
+          id="signatureCapture"
+          class="bg-white p-6 mx-auto"
+          style="width: 640px; max-width: 100%; box-sizing: border-box;"
+        >
+          <!-- Bảng cấu trúc chữ ký chuẩn Email Client -->
+          <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; font-family: 'Monda', 'Montserrat', Arial, sans-serif; background-color: #ffffff;">
+            <!-- Phần 1: Thông tin cá nhân (#1E429A) -->
+            <tr>
+              <td style="padding: 0 0 14px 0; color: #1E429A; line-height: 1.45;">
+                <div id="pvName" class="sig-font-heading" style="font-size: 17px; font-weight: 700; color: #1E429A; letter-spacing: 0.2px;"></div>
+                <div id="pvTitle" style="font-size: 14px; font-weight: 400; color: #1E429A;"></div>
+                <div id="pvDept" style="font-size: 14px; font-weight: 400; color: #1E429A;"></div>
+                <div style="font-size: 14px; font-weight: 400; color: #1E429A;">
+                  <span>Tel: </span><span id="pvMobile"></span>
+                </div>
+                <div style="font-size: 14px; font-weight: 400; color: #1E429A;">
+                  <span>Email: </span><a id="pvEmail" href="#" style="color: #1E429A; text-decoration: none;"></a>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Phần 2: Logo ACV / VCA (Canh trái, mặc định 70%) -->
+            <tr>
+              <td style="padding: 6px 0 18px 0; text-align: left;">
+                <div id="logoContainer" style="display: block; text-align: left;"></div>
+              </td>
+            </tr>
+
+            <!-- Phần 3: Thông tin đơn vị (#00B2A9) -->
+            <tr>
+              <td style="padding: 0 0 14px 0; color: #00B2A9; line-height: 1.45;">
+                <div id="pvOfficeName" class="sig-font-heading" style="font-size: 14px; font-weight: 700; color: #00B2A9; text-transform: uppercase;"></div>
+                <div id="pvAddress1" style="font-size: 13.5px; font-weight: 700; color: #00B2A9;"></div>
+                <div id="pvAddress2" style="font-size: 13.5px; font-weight: 700; color: #00B2A9; margin-bottom: 6px;"></div>
+
+                <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="font-size: 13.5px; font-weight: 700; color: #00B2A9; width: 48px; padding: 1px 0;">Tel:</td>
+                    <td id="pvOfficeTel" style="font-size: 13.5px; font-weight: 700; color: #00B2A9; padding: 1px 0;"></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td style="font-size: 13.5px; font-weight: 700; color: #00B2A9; width: 48px; padding: 1px 0;">Fax:</td>
+                    <td id="pvOfficeFax" style="font-size: 13.5px; font-weight: 700; color: #00B2A9; padding: 1px 0;"></td>
+                    <td style="text-align: right; font-size: 13.5px; font-weight: 700; color: #00B2A9; padding: 1px 0;">
+                      <a id="pvWebsite" href="https://www.acv.vn" target="_blank" style="color: #00B2A9; text-decoration: none;">www.acv.vn</a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Phần 4: Ghi chú bảo mật (Màu xám nhạt) -->
+            <tr id="pvDisclaimerRow">
+              <td style="padding: 8px 0 0 0;">
+                <div id="pvDisclaimer" style="font-size: 11px; line-height: 1.5; color: #8A8D91; text-align: justify;"></div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hướng dẫn nhanh -->
+      <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 text-xs text-slate-700 space-y-1.5">
+        <p class="font-bold text-[#1E429A]">Hướng dẫn cài nhanh vào Gmail:</p>
+        <p>• <strong>Cách 1 (Khuyên dùng - Giữ nguyên dạng chữ):</strong> Bấm <strong>Sao chép dán Gmail</strong> → vào <em>Cài đặt Gmail &gt; Chữ ký</em> → nhấn <code>Ctrl + V</code> để dán trực tiếp (bấm được vào Email &amp; Website).</p>
+        <p>• <strong>Cách 2 (Dùng ảnh PNG):</strong> Bấm <strong>Tải ảnh PNG</strong> → vào <em>Cài đặt Gmail &gt; Chữ ký</em> → bấm biểu tượng <em>Chèn hình ảnh</em> để tải ảnh vừa lưu lên.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL CÀI ĐẶT ADMIN (ĐĂNG NHẬP & CẤU HÌNH 2 LINK LOGO GOOGLE DRIVE)   -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#00B2A9]"></span>
+          Cài đặt quản trị Logo
+        </h3>
+        <button id="btnCloseSettings" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Form Đăng nhập Admin -->
+      <div id="adminLoginPanel" class="p-5 space-y-4">
+        <p class="text-xs text-slate-500">
+          Đăng nhập quyền quản trị để cấu hình đường dẫn Logo từ Google Drive.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tài khoản (ID)</label>
+          <input id="adminIdInput" type="text" placeholder="Nhập ID..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu</label>
+          <input id="adminPassInput" type="password" placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+        </div>
+        <div id="adminLoginError" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+          Sai tài khoản hoặc mật khẩu!
+        </div>
+        <button id="btnAdminLogin" type="button" class="w-full py-2.5 rounded-xl bg-[#1E429A] hover:bg-[#16337a] text-white text-sm font-semibold transition">
+          Đăng nhập
+        </button>
+      </div>
+
+      <!-- Bảng cấu hình Link Logo (sau khi đăng nhập thành công) -->
+      <div id="adminConfigPanel" class="hidden p-5 space-y-4">
+        <div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+          Đã đăng nhập quyền <strong>Admin</strong>. Dán link chia sẻ công khai từ Google Drive hoặc URL ảnh trực tiếp.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Logo 1: VCA (Cảng HKQT Cần Thơ)</label>
+          <input id="inputLinkVca" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Logo 2: ACV (Tổng công ty ACV)</label>
+          <input id="inputLinkAcv" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <button id="btnResetDefaultLinks" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              Khôi phục mặc định
+            </button>
+            <button id="btnAdminLogout" type="button" class="px-3 py-2 rounded-xl border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50">
+              Đăng xuất
+            </button>
+          </div>
+          <button id="btnSaveAdminLinks" type="button" class="px-4 py-2 rounded-xl bg-[#00B2A9] hover:bg-[#009991] text-white text-xs font-semibold shadow-sm">
+            Lưu cấu hình
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo không dùng alert() -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg">
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CẤU HÌNH MẶC ĐỊNH (LINK LOGO GOOGLE DRIVE & DỮ LIỆU HUỲNH HỮU MINH)
+    // =========================================================================
+    const DEFAULT_LINKS = {
+      vca: 'https://drive.google.com/file/d/15m1hYDxR4JHNmZnv9jl3hjWrg5p8sPwN/view?usp=drivesdk',
+      acv: 'https://drive.google.com/file/d/1AhcMeFzS-9mrm1ZteioIy49_atAZAjjT/view?usp=drivesdk'
     };
 
-    items.forEach(item => {
-        let texts = item.querySelectorAll('.review-text');
-        let match = false;
-        
-        texts.forEach(t => {
-            removeHighlight(t);
-            if (kw === '') return;
-            
-            let originalHTML = t.innerHTML;
-            let tempDiv = document.createElement('div');
-            tempDiv.innerHTML = originalHTML;
-            let plainText = removeAccents((tempDiv.textContent || tempDiv.innerText).toLowerCase());
-            
-            if (plainText.includes(kw)) {
-                match = true;
-                // Bôi vàng từ khóa (hỗ trợ không dấu)
-                let regexWords = rawKw.split(' ').filter(w => w).join('|');
-                if(regexWords) {
-                    let regex = new RegExp('(' + regexWords + ')', 'gi');
-                    t.innerHTML = originalHTML.replace(/(>[^<]+<|[^<>]+)/g, function(m) {
-                        if(m.startsWith('>')) return '>' + m.substring(1, m.length-1).replace(regex, '<span class="highlight">$1</span>') + '<';
-                        return m.replace(regex, '<span class="highlight">$1</span>');
-                    });
-                }
-            }
-        });
-        
-        item.style.display = (kw === '' || match) ? 'block' : 'none';
+    const STORAGE_KEYS = {
+      vca: 'acv_sig_link_vca_v2',
+      acv: 'acv_sig_link_acv_v2'
+    };
+
+    const PRESETS = {
+      vi: {
+        name: 'HUỲNH HỮU MINH (Mr.)',
+        title: 'Tổ trưởng Tổ Kế hoạch',
+        dept: 'Phòng Tài chính - Kế hoạch',
+        mobile: '094.44388.51',
+        email: 'hhminh.vca@gmail.com',
+        officeName: 'CẢNG HÀNG KHÔNG QUỐC TẾ CẦN THƠ',
+        address1: '179B Lê Hồng Phong, P. Thới An Đông,',
+        address2: 'Thành phố Cần Thơ, Việt Nam',
+        officeTel: '(84.292) 3844 301',
+        officeFax: '(84.292) 3844 503',
+        website: 'www.acv.vn',
+        disclaimer: 'Thông tin trong email này và các tệp đính kèm là thông tin bảo mật của Tổng công ty Cảng hàng không Việt Nam - CTCP (ACV), chỉ dành riêng cho người nhận được chỉ định. Nếu bạn nhận được email này do nhầm lẫn, vui lòng thông báo lại cho người gửi và xóa ngay khỏi hệ thống.'
+      },
+      en: {
+        name: 'HUYNH HUU MINH (Mr.)',
+        title: 'Team Leader, Planning Team',
+        dept: 'Finance - Planning Department',
+        mobile: '(+84) 94.44388.51',
+        email: 'hhminh.vca@gmail.com',
+        officeName: 'CAN THO INTERNATIONAL AIRPORT',
+        address1: '179B Le Hong Phong Street, Thoi An Dong Ward,',
+        address2: 'Can Tho City, Vietnam',
+        officeTel: '(84.292) 3844 301',
+        officeFax: '(84.292) 3844 503',
+        website: 'www.acv.vn',
+        disclaimer: 'This email and any attachments are confidential and intended solely for the use of the individual or entity to whom they are addressed. If you have received this email in error, please notify the sender immediately and delete it from your system.'
+      }
+    };
+
+    // =========================================================================
+    // 2. BIẾN TRẠNG THÁI & THAM CHIẾU DOM
+    // =========================================================================
+    const el = (id) => document.getElementById(id);
+
+    let currentLang = 'vi';
+    let currentLogoMode = 'cantho'; // 'cantho' | 'acv'
+    let isAdminLoggedIn = false;
+    let toastTimer = null;
+
+    const inputs = {
+      name: el('inputName'),
+      title: el('inputTitle'),
+      dept: el('inputDept'),
+      mobile: el('inputMobile'),
+      email: el('inputEmail'),
+      officeName: el('inputOfficeName'),
+      address1: el('inputAddress1'),
+      address2: el('inputAddress2'),
+      officeTel: el('inputOfficeTel'),
+      officeFax: el('inputOfficeFax'),
+      website: el('inputWebsite'),
+      disclaimer: el('inputDisclaimer'),
+      showDisclaimer: el('inputShowDisclaimer'),
+      logoScale: el('inputLogoScale'),
+      linkVca: el('inputLinkVca'),
+      linkAcv: el('inputLinkAcv')
+    };
+
+    function showToast(msg) {
+      const box = el('toastBox');
+      el('toastMessage').textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3600);
+    }
+
+    // =========================================================================
+    // 3. CHUYỂN ĐỔI LINK GOOGLE DRIVE & XỬ LÝ CORS KHI XUẤT PNG
+    // =========================================================================
+    function normalizeGoogleImageUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = rawUrl.trim();
+      if (!trimmed) return '';
+
+      // Khớp dạng: https://drive.google.com/file/d/FILE_ID/view...
+      const matchFile = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchFile && matchFile[1]) {
+        return `https://lh3.googleusercontent.com/d/${matchFile[1]}`;
+      }
+
+      // Khớp dạng: ?id=FILE_ID hoặc &id=FILE_ID
+      const matchId = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchId && matchId[1]) {
+        return `https://lh3.googleusercontent.com/d/${matchId[1]}`;
+      }
+
+      return trimmed;
+    }
+
+    // Vẽ logo SVG dự phòng sắc nét nếu mất mạng hoặc link ảnh bị lỗi
+    function buildAcvLogoSvg(mode, lang, scalePercent) {
+      const baseWidth = 560;
+      const widthPx = Math.round(baseWidth * (scalePercent / 100));
+      let line1 = 'CẢNG HÀNG KHÔNG';
+      let line2 = 'QUỐC TẾ CẦN THƠ';
+      let subLine = 'CAN THO INTERNATIONAL AIRPORT';
+
+      if (mode === 'acv') {
+        if (lang === 'en') {
+          line1 = 'AIRPORTS CORPORATION';
+          line2 = 'OF VIETNAM';
+          subLine = 'TỔNG CÔNG TY CẢNG HÀNG KHÔNG VIỆT NAM - CTCP';
+        } else {
+          line1 = 'TỔNG CÔNG TY CẢNG';
+          line2 = 'HÀNG KHÔNG VIỆT NAM - CTCP';
+          subLine = 'AIRPORTS CORPORATION OF VIETNAM';
+        }
+      } else if (lang === 'en') {
+        line1 = 'CAN THO';
+        line2 = 'INTERNATIONAL AIRPORT';
+        subLine = 'CẢNG HÀNG KHÔNG QUỐC TẾ CẦN THƠ';
+      }
+
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 120" width="${widthPx}" style="max-width:100%;height:auto;display:block;margin:0;">
+          <g transform="translate(4, 12)">
+            <path d="M22,82 C6,64 2,38 10,16 C14,8 22,12 20,22 C14,42 16,64 28,80 Z" fill="#1E429A"/>
+            <path d="M28,82 C14,62 14,34 30,10 C36,2 46,8 40,18 C26,38 24,62 34,80 Z" fill="#0088CE"/>
+            <path d="M34,84 C22,64 26,38 52,18 C62,10 72,20 62,30 C40,46 34,66 40,82 Z" fill="#00B2A9"/>
+            <path d="M30,86 C44,92 62,92 84,94 C60,96 42,95 26,88 Z" fill="#1E429A"/>
+            <text x="86" y="88" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="88" fill="#1E429A">A</text>
+            <text x="158" y="88" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="88" fill="#0088CE">C</text>
+            <text x="226" y="88" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="88" fill="#00B2A9">V</text>
+            <text x="312" y="34" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="22" fill="#1E429A">${line1}</text>
+            <text x="312" y="60" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="22" fill="#1E429A">${line2}</text>
+            <rect x="312" y="69" width="340" height="4.5" rx="2" fill="#00B2A9"/>
+            <text x="312" y="90" font-family="Montserrat, Arial, sans-serif" font-weight="600" font-size="13.5" fill="#1E429A">${subLine}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function handleLogoLoadError(imgEl) {
+      if (imgEl) {
+        imgEl.onerror = null;
+      }
+      const scalePercent = Number(inputs.logoScale.value) || 70;
+      const fallbackMode = currentLogoMode === 'acv' ? 'acv' : 'cantho';
+      el('logoContainer').innerHTML = buildAcvLogoSvg(fallbackMode, currentLang, scalePercent);
+      showToast('Không tải được ảnh từ link Google Drive, đang hiển thị logo dự phòng.');
+    }
+
+    function mountLogoImage(container, src, altText, widthPx) {
+      container.innerHTML = '';
+      const img = document.createElement('img');
+      img.alt = altText;
+      img.style.width = `${widthPx}px`;
+      img.style.maxWidth = '100%';
+      img.style.height = 'auto';
+      img.style.display = 'block';
+      img.style.margin = '0';
+      img.onerror = function () {
+        handleLogoLoadError(this);
+      };
+      img.src = src;
+      container.appendChild(img);
+    }
+
+    function fetchImageAsDataUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = () => reject(new Error('CORS load failed'));
+        img.src = url;
+      });
+    }
+
+    async function convertExternalLogoToDataUrl(rawSrc) {
+      const candidates = [
+        rawSrc,
+        `https://wsrv.nl/?url=${encodeURIComponent(rawSrc)}&output=png`,
+        `https://corsproxy.io/?${encodeURIComponent(rawSrc)}`
+      ];
+
+      for (const candidateUrl of candidates) {
+        try {
+          const dataUrl = await fetchImageAsDataUrl(candidateUrl);
+          if (dataUrl && dataUrl.startsWith('data:image/')) {
+            return dataUrl;
+          }
+        } catch (e) {
+          // Thử nguồn dự phòng tiếp theo
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 4. CẬP NHẬT GIAO DIỆN XEM TRƯỚC
+    // =========================================================================
+    function applyPreset(lang) {
+      currentLang = lang;
+      const p = PRESETS[lang];
+      inputs.name.value = p.name;
+      inputs.title.value = p.title;
+      inputs.dept.value = p.dept;
+      inputs.mobile.value = p.mobile;
+      inputs.email.value = p.email;
+      inputs.officeName.value = p.officeName;
+      inputs.address1.value = p.address1;
+      inputs.address2.value = p.address2;
+      inputs.officeTel.value = p.officeTel;
+      inputs.officeFax.value = p.officeFax;
+      inputs.website.value = p.website;
+      inputs.disclaimer.value = p.disclaimer;
+
+      // Cập nhật kiểu nút ngôn ngữ
+      el('btnLangVi').className = lang === 'vi'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#1E429A] text-white shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+      el('btnLangEn').className = lang === 'en'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#1E429A] text-white shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+
+      renderSignature();
+    }
+
+    function updateLogoModeButtons() {
+      const activeCls = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-[#1E429A] text-white border-[#1E429A] shadow-sm';
+      const inactiveCls = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-700 border-slate-200 hover:bg-slate-100';
+      el('btnLogoCanTho').className = currentLogoMode === 'cantho' ? activeCls : inactiveCls;
+      el('btnLogoAcv').className = currentLogoMode === 'acv' ? activeCls : inactiveCls;
+    }
+
+    function renderSignature() {
+      // Thông tin cá nhân
+      el('pvName').textContent = inputs.name.value;
+      el('pvTitle').textContent = inputs.title.value;
+      el('pvDept').textContent = inputs.dept.value;
+      el('pvMobile').textContent = inputs.mobile.value;
+
+      const emailVal = inputs.email.value.trim();
+      const pvEmail = el('pvEmail');
+      pvEmail.textContent = emailVal;
+      pvEmail.href = emailVal ? `mailto:${emailVal}` : '#';
+
+      // Logo (mặc định 70% của 560px, canh trái)
+      const scalePercent = Number(inputs.logoScale.value) || 70;
+      el('logoScaleValue').textContent = `${scalePercent}%`;
+      const customWidth = Math.round(560 * (scalePercent / 100));
+
+      const logoContainer = el('logoContainer');
+      const vcaLink = normalizeGoogleImageUrl(inputs.linkVca.value);
+      const acvLink = normalizeGoogleImageUrl(inputs.linkAcv.value);
+
+      if (currentLogoMode === 'cantho' && vcaLink) {
+        mountLogoImage(logoContainer, vcaLink, 'Logo Cảng HKQT Cần Thơ', customWidth);
+      } else if (currentLogoMode === 'acv' && acvLink) {
+        mountLogoImage(logoContainer, acvLink, 'Logo Tổng công ty ACV', customWidth);
+      } else {
+        const fallbackMode = currentLogoMode === 'acv' ? 'acv' : 'cantho';
+        logoContainer.innerHTML = buildAcvLogoSvg(fallbackMode, currentLang, scalePercent);
+      }
+
+      // Thông tin đơn vị
+      el('pvOfficeName').textContent = inputs.officeName.value;
+      el('pvAddress1').textContent = inputs.address1.value;
+      el('pvAddress2').textContent = inputs.address2.value;
+      el('pvOfficeTel').textContent = inputs.officeTel.value;
+      el('pvOfficeFax').textContent = inputs.officeFax.value;
+
+      const webVal = inputs.website.value.trim() || 'www.acv.vn';
+      const pvWeb = el('pvWebsite');
+      pvWeb.textContent = webVal;
+      pvWeb.href = webVal.startsWith('http') ? webVal : `https://${webVal}`;
+
+      // Ghi chú bảo mật
+      const showDisc = inputs.showDisclaimer.checked;
+      el('pvDisclaimerRow').style.display = showDisc ? '' : 'none';
+      el('pvDisclaimer').textContent = inputs.disclaimer.value;
+    }
+
+    // =========================================================================
+    // 5. QUẢN TRỊ ADMIN (CÀI ĐẶT LINK LOGO)
+    // =========================================================================
+    function loadSavedLinks() {
+      try {
+        inputs.linkVca.value = localStorage.getItem(STORAGE_KEYS.vca) || DEFAULT_LINKS.vca;
+        inputs.linkAcv.value = localStorage.getItem(STORAGE_KEYS.acv) || DEFAULT_LINKS.acv;
+      } catch (e) {
+        inputs.linkVca.value = DEFAULT_LINKS.vca;
+        inputs.linkAcv.value = DEFAULT_LINKS.acv;
+      }
+    }
+
+    function openSettingsModal() {
+      const modal = el('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      el('adminLoginError').classList.add('hidden');
+
+      if (isAdminLoggedIn) {
+        el('adminLoginPanel').classList.add('hidden');
+        el('adminConfigPanel').classList.remove('hidden');
+      } else {
+        el('adminLoginPanel').classList.remove('hidden');
+        el('adminConfigPanel').classList.add('hidden');
+        el('adminIdInput').value = '';
+        el('adminPassInput').value = '';
+        el('adminIdInput').focus();
+      }
+    }
+
+    function closeSettingsModal() {
+      const modal = el('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAdminLogin() {
+      const idVal = el('adminIdInput').value.trim();
+      const passVal = el('adminPassInput').value.trim();
+
+      if (idVal === 'admin' && passVal === 'admin123') {
+        isAdminLoggedIn = true;
+        el('adminLoginError').classList.add('hidden');
+        el('adminLoginPanel').classList.add('hidden');
+        el('adminConfigPanel').classList.remove('hidden');
+        showToast('Đăng nhập quản trị thành công!');
+      } else {
+        el('adminLoginError').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. GẮN SỰ KIỆN & XUẤT FILE (COPY GMAIL + DOWNLOAD PNG)
+    // =========================================================================
+    el('btnLangVi').addEventListener('click', () => applyPreset('vi'));
+    el('btnLangEn').addEventListener('click', () => applyPreset('en'));
+
+    el('btnLogoCanTho').addEventListener('click', () => {
+      currentLogoMode = 'cantho';
+      updateLogoModeButtons();
+      renderSignature();
     });
-}
 
-function removeAccents(str) {
-    return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
-}
+    el('btnLogoAcv').addEventListener('click', () => {
+      currentLogoMode = 'acv';
+      updateLogoModeButtons();
+      renderSignature();
+    });
 
-// Khởi chạy
-startTest();
-</script>
+    // Lắng nghe thay đổi ở tất cả ô nhập liệu
+    Object.values(inputs).forEach((inputEl) => {
+      if (!inputEl) return;
+      inputEl.addEventListener('input', renderSignature);
+      inputEl.addEventListener('change', renderSignature);
+    });
+
+    // Sự kiện Modal Admin
+    el('btnOpenSettings').addEventListener('click', openSettingsModal);
+    el('btnCloseSettings').addEventListener('click', closeSettingsModal);
+    el('settingsModal').addEventListener('click', (e) => {
+      if (e.target === el('settingsModal')) closeSettingsModal();
+    });
+    el('btnAdminLogin').addEventListener('click', handleAdminLogin);
+    el('adminPassInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAdminLogin();
+    });
+
+    el('btnSaveAdminLinks').addEventListener('click', () => {
+      try {
+        localStorage.setItem(STORAGE_KEYS.vca, inputs.linkVca.value.trim());
+        localStorage.setItem(STORAGE_KEYS.acv, inputs.linkAcv.value.trim());
+      } catch (e) {}
+      renderSignature();
+      closeSettingsModal();
+      showToast('Đã lưu đường dẫn Logo thành công!');
+    });
+
+    el('btnResetDefaultLinks').addEventListener('click', () => {
+      inputs.linkVca.value = DEFAULT_LINKS.vca;
+      inputs.linkAcv.value = DEFAULT_LINKS.acv;
+      try {
+        localStorage.setItem(STORAGE_KEYS.vca, DEFAULT_LINKS.vca);
+        localStorage.setItem(STORAGE_KEYS.acv, DEFAULT_LINKS.acv);
+      } catch (e) {}
+      renderSignature();
+      showToast('Đã khôi phục 2 đường dẫn Logo mặc định!');
+    });
+
+    el('btnAdminLogout').addEventListener('click', () => {
+      isAdminLoggedIn = false;
+      closeSettingsModal();
+      showToast('Đã đăng xuất tài khoản quản trị.');
+    });
+
+    // Sao chép trực tiếp định dạng giàu (Rich Text HTML) để dán vào Gmail
+    el('btnCopyHtml').addEventListener('click', () => {
+      try {
+        const target = el('signatureCapture');
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        const ok = document.execCommand('copy');
+        selection.removeAllRanges();
+
+        if (ok) {
+          showToast('Đã sao chép chữ ký! Hãy mở Gmail > Cài đặt > Chữ ký và bấm Ctrl+V.');
+        } else {
+          showToast('Không thể tự động sao chép, bạn hãy bôi đen khung chữ ký và bấm Ctrl+C.');
+        }
+      } catch (err) {
+        showToast('Có lỗi khi sao chép. Hãy thử lại hoặc dùng nút Tải ảnh PNG.');
+      }
+    });
+
+    // Tải ảnh PNG 3x sắc nét kèm xử lý CORS cho ảnh Google Drive
+    el('btnDownloadPng').addEventListener('click', async () => {
+      const btn = el('btnDownloadPng');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Đang xuất ảnh...';
+
+      const target = el('signatureCapture');
+      const logoImg = el('logoContainer').querySelector('img');
+      let originalImgSrc = null;
+
+      try {
+        if (logoImg && logoImg.src && logoImg.src.startsWith('http')) {
+          originalImgSrc = logoImg.getAttribute('src');
+          const safeDataUrl = await convertExternalLogoToDataUrl(originalImgSrc);
+          if (safeDataUrl) {
+            await new Promise((resolve) => {
+              logoImg.onload = resolve;
+              logoImg.onerror = resolve;
+              logoImg.src = safeDataUrl;
+            });
+          } else {
+            showToast('Lưu ý: Ảnh Google Drive đang bị giới hạn tải trực tiếp, hãy thử nút Sao chép dán Gmail.');
+          }
+        }
+
+        const canvas = await html2canvas(target, {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          allowTaint: false,
+          logging: false
+        });
+
+        const link = document.createElement('a');
+        link.download = `ChuKy_ACV_HuynhHuuMinh_${currentLang.toUpperCase()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Đã tải xuống file ảnh PNG chữ ký sắc nét!');
+      } catch (err) {
+        showToast('Có lỗi khi xuất ảnh PNG. Bạn hãy thử lại nhé!');
+      } finally {
+        if (logoImg && originalImgSrc) {
+          logoImg.onload = null;
+          logoImg.onerror = function () { handleLogoLoadError(this); };
+          logoImg.src = originalImgSrc;
+        }
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    });
+
+    // Khởi tạo ngay khi trang tải xong
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedLinks();
+      updateLogoModeButtons();
+      applyPreset('vi');
+    });
+  </script>
 </body>
 </html>
