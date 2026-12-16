@@ -93,14 +93,20 @@
       <!-- Chọn Logo & kích thước (ẩn khu vực nhập link khỏi giao diện ngoài) -->
       <div class="space-y-3 bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
-          Chọn Logo Đơn Vị
+          Chọn Logo Đơn Vị (4 phiên bản 2026)
         </label>
         <div class="grid grid-cols-2 gap-2">
-          <button id="btnLogoCanTho" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-[#1E429A] text-white border-[#1E429A] shadow-sm">
-            Logo 1: VCA (Cần Thơ)
+          <button id="btnLogoVcaVi" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-[#1E429A] text-white border-[#1E429A] shadow-sm">
+            VCA - Tiếng Việt
           </button>
-          <button id="btnLogoAcv" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
-            Logo 2: ACV (Tổng CTy)
+          <button id="btnLogoVcaEn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+            VCA - English
+          </button>
+          <button id="btnLogoAcvVi" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+            ACV - Tiếng Việt
+          </button>
+          <button id="btnLogoAcvEn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+            ACV - English
           </button>
         </div>
 
@@ -346,19 +352,29 @@
       </div>
 
       <!-- Bảng cấu hình Link Logo (sau khi đăng nhập thành công) -->
-      <div id="adminConfigPanel" class="hidden p-5 space-y-4">
+      <div id="adminConfigPanel" class="hidden p-5 space-y-3.5 max-h-[75vh] overflow-y-auto">
         <div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
-          Đã đăng nhập quyền <strong>Admin</strong>. Dán link chia sẻ công khai từ Google Drive hoặc URL ảnh trực tiếp.
+          Đã đăng nhập quyền <strong>Admin</strong>. Có thể dùng đường dẫn file cùng thư mục (<code>./LOGO_...png</code>) hoặc link ảnh trực tiếp.
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Logo 1: VCA (Cảng HKQT Cần Thơ)</label>
-          <input id="inputLinkVca" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">1. Logo VCA - Tiếng Việt</label>
+          <input id="inputLinkVcaVi" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Logo 2: ACV (Tổng công ty ACV)</label>
-          <input id="inputLinkAcv" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">2. Logo VCA - English</label>
+          <input id="inputLinkVcaEn" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">3. Logo ACV - Tiếng Việt</label>
+          <input id="inputLinkAcvVi" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">4. Logo ACV - English</label>
+          <input id="inputLinkAcvEn" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E429A]/30 focus:border-[#1E429A]" />
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -385,16 +401,20 @@
 
   <script>
     // =========================================================================
-    // 1. CẤU HÌNH MẶC ĐỊNH (LINK LOGO GOOGLE DRIVE & DỮ LIỆU HUỲNH HỮU MINH)
+    // 1. CẤU HÌNH MẶC ĐỊNH (4 FILE LOGO 2026 ANH/VIỆT & DỮ LIỆU HUỲNH HỮU MINH)
     // =========================================================================
     const DEFAULT_LINKS = {
-      vca: 'https://drive.google.com/file/d/15m1hYDxR4JHNmZnv9jl3hjWrg5p8sPwN/view?usp=drivesdk',
-      acv: 'https://drive.google.com/file/d/1AhcMeFzS-9mrm1ZteioIy49_atAZAjjT/view?usp=drivesdk'
+      vca_vi: './LOGO_VCA_2026_VIE.png',
+      vca_en: './LOGO_VCA_2026_ENG.png',
+      acv_vi: './LOGO_ACV_2026_VIE.png',
+      acv_en: './LOGO_ACV_2026_ENG.png'
     };
 
     const STORAGE_KEYS = {
-      vca: 'acv_sig_link_vca_v2',
-      acv: 'acv_sig_link_acv_v2'
+      vca_vi: 'acv_sig_link_vca_vi_v3',
+      vca_en: 'acv_sig_link_vca_en_v3',
+      acv_vi: 'acv_sig_link_acv_vi_v3',
+      acv_en: 'acv_sig_link_acv_en_v3'
     };
 
     const PRESETS = {
@@ -434,7 +454,7 @@
     const el = (id) => document.getElementById(id);
 
     let currentLang = 'vi';
-    let currentLogoMode = 'cantho'; // 'cantho' | 'acv'
+    let currentLogoMode = 'vca_vi'; // 'vca_vi' | 'vca_en' | 'acv_vi' | 'acv_en'
     let isAdminLoggedIn = false;
     let toastTimer = null;
 
@@ -453,8 +473,10 @@
       disclaimer: el('inputDisclaimer'),
       showDisclaimer: el('inputShowDisclaimer'),
       logoScale: el('inputLogoScale'),
-      linkVca: el('inputLinkVca'),
-      linkAcv: el('inputLinkAcv')
+      linkVcaVi: el('inputLinkVcaVi'),
+      linkVcaEn: el('inputLinkVcaEn'),
+      linkAcvVi: el('inputLinkAcvVi'),
+      linkAcvEn: el('inputLinkAcvEn')
     };
 
     function showToast(msg) {
@@ -470,6 +492,23 @@
     // =========================================================================
     // 3. CHUYỂN ĐỔI LINK GOOGLE DRIVE & XỬ LÝ CORS KHI XUẤT PNG
     // =========================================================================
+    const logoDataUrlCache = {};
+
+    function extractGoogleDriveFileId(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = rawUrl.trim();
+      const matchFile = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchFile && matchFile[1]) return matchFile[1];
+
+      const matchLh3 = trimmed.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchLh3 && matchLh3[1]) return matchLh3[1];
+
+      const matchId = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchId && matchId[1]) return matchId[1];
+
+      return '';
+    }
+
     function normalizeGoogleImageUrl(rawUrl) {
       if (!rawUrl) return '';
       const trimmed = rawUrl.trim();
@@ -485,6 +524,15 @@
       const matchId = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (matchId && matchId[1]) {
         return `https://lh3.googleusercontent.com/d/${matchId[1]}`;
+      }
+
+      // Chuyển đường dẫn tương đối (./LOGO_...png) thành URL đầy đủ khi chạy trên web để dán Gmail hiển thị được ảnh
+      if ((trimmed.startsWith('./') || trimmed.startsWith('/')) && window.location.protocol.startsWith('http')) {
+        try {
+          return new URL(trimmed, window.location.href).href;
+        } catch (e) {
+          return trimmed;
+        }
       }
 
       return trimmed;
@@ -538,9 +586,10 @@
         imgEl.onerror = null;
       }
       const scalePercent = Number(inputs.logoScale.value) || 70;
-      const fallbackMode = currentLogoMode === 'acv' ? 'acv' : 'cantho';
-      el('logoContainer').innerHTML = buildAcvLogoSvg(fallbackMode, currentLang, scalePercent);
-      showToast('Không tải được ảnh từ link Google Drive, đang hiển thị logo dự phòng.');
+      const fallbackMode = currentLogoMode.startsWith('acv') ? 'acv' : 'cantho';
+      const fallbackLang = currentLogoMode.endsWith('_en') ? 'en' : 'vi';
+      el('logoContainer').innerHTML = buildAcvLogoSvg(fallbackMode, fallbackLang, scalePercent);
+      showToast('Không tìm thấy file ảnh logo, đang hiển thị logo dự phòng.');
     }
 
     function mountLogoImage(container, src, altText, widthPx) {
@@ -557,9 +606,43 @@
       };
       img.src = src;
       container.appendChild(img);
+
+      // Tải ngầm dữ liệu ảnh an toàn (DataURL) trước để khi bấm Tải PNG không bị trống
+      if (src && !src.startsWith('data:') && !logoDataUrlCache[src]) {
+        convertExternalLogoToDataUrl(src).then((dataUrl) => {
+          if (dataUrl) {
+            logoDataUrlCache[src] = dataUrl;
+          }
+        }).catch(() => {});
+      }
     }
 
-    function fetchImageAsDataUrl(url) {
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function fetchUrlAsImageDataUrl(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { mode: 'cors', credentials: 'omit', signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        if (!blob || !blob.type || !blob.type.startsWith('image/')) {
+          throw new Error('Not an image blob');
+        }
+        return await blobToDataUrl(blob);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function fetchImageElementAsDataUrl(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -575,26 +658,66 @@
             reject(err);
           }
         };
-        img.onerror = () => reject(new Error('CORS load failed'));
+        img.onerror = () => reject(new Error('CORS image load failed'));
         img.src = url;
       });
     }
 
     async function convertExternalLogoToDataUrl(rawSrc) {
-      const candidates = [
-        rawSrc,
-        `https://wsrv.nl/?url=${encodeURIComponent(rawSrc)}&output=png`,
-        `https://corsproxy.io/?${encodeURIComponent(rawSrc)}`
-      ];
+      if (!rawSrc) return null;
+      if (rawSrc.startsWith('data:image/')) return rawSrc;
+      if (logoDataUrlCache[rawSrc]) return logoDataUrlCache[rawSrc];
+
+      // Ưu tiên file PNG gốc Admin đã nạp trong trình duyệt (nếu có)
+      try {
+        const savedKey = currentLogoMode === 'acv' ? STORAGE_KEYS.acvData : STORAGE_KEYS.vcaData;
+        const savedData = localStorage.getItem(savedKey);
+        if (savedData && savedData.startsWith('data:image/')) {
+          return savedData;
+        }
+      } catch (e) {}
+
+      const fileId = extractGoogleDriveFileId(rawSrc);
+      const candidates = [];
+
+      // 1. Thử trực tiếp (hoạt động ngay với ảnh cùng tên miền như ./logo-vca.png)
+      candidates.push(rawSrc);
+
+      // 2. Nếu là link Google Drive, thử các nguồn proxy hỗ trợ CORS ổn định nhất
+      if (fileId) {
+        const driveUcUrl = `https://drive.google.com/uc?export=view&id=${fileId}`;
+        const driveThumbUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`;
+        const lh3Url = `https://lh3.googleusercontent.com/d/${fileId}=w1600`;
+
+        candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(driveUcUrl)}&output=png`);
+        candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(driveThumbUrl)}&output=png`);
+        candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(lh3Url)}&output=png`);
+        candidates.push(`https://api.allorigins.win/raw?url=${encodeURIComponent(lh3Url)}`);
+        candidates.push(`https://corsproxy.io/?url=${encodeURIComponent(lh3Url)}`);
+        candidates.push(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(lh3Url)}`);
+      } else {
+        candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(rawSrc)}&output=png`);
+        candidates.push(`https://api.allorigins.win/raw?url=${encodeURIComponent(rawSrc)}`);
+        candidates.push(`https://corsproxy.io/?url=${encodeURIComponent(rawSrc)}`);
+      }
 
       for (const candidateUrl of candidates) {
         try {
-          const dataUrl = await fetchImageAsDataUrl(candidateUrl);
+          const dataUrl = await fetchUrlAsImageDataUrl(candidateUrl, 7000);
           if (dataUrl && dataUrl.startsWith('data:image/')) {
+            logoDataUrlCache[rawSrc] = dataUrl;
             return dataUrl;
           }
         } catch (e) {
-          // Thử nguồn dự phòng tiếp theo
+          try {
+            const imgDataUrl = await fetchImageElementAsDataUrl(candidateUrl);
+            if (imgDataUrl && imgDataUrl.startsWith('data:image/')) {
+              logoDataUrlCache[rawSrc] = imgDataUrl;
+              return imgDataUrl;
+            }
+          } catch (e2) {
+            // Thử nguồn tiếp theo
+          }
         }
       }
       return null;
@@ -627,14 +750,21 @@
         ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#1E429A] text-white shadow-sm'
         : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
 
+      // Tự động đồng bộ ngôn ngữ của logo đang chọn (VCA hoặc ACV)
+      const isAcv = currentLogoMode.startsWith('acv');
+      currentLogoMode = `${isAcv ? 'acv' : 'vca'}_${lang}`;
+      updateLogoModeButtons();
+
       renderSignature();
     }
 
     function updateLogoModeButtons() {
       const activeCls = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-[#1E429A] text-white border-[#1E429A] shadow-sm';
       const inactiveCls = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-700 border-slate-200 hover:bg-slate-100';
-      el('btnLogoCanTho').className = currentLogoMode === 'cantho' ? activeCls : inactiveCls;
-      el('btnLogoAcv').className = currentLogoMode === 'acv' ? activeCls : inactiveCls;
+      el('btnLogoVcaVi').className = currentLogoMode === 'vca_vi' ? activeCls : inactiveCls;
+      el('btnLogoVcaEn').className = currentLogoMode === 'vca_en' ? activeCls : inactiveCls;
+      el('btnLogoAcvVi').className = currentLogoMode === 'acv_vi' ? activeCls : inactiveCls;
+      el('btnLogoAcvEn').className = currentLogoMode === 'acv_en' ? activeCls : inactiveCls;
     }
 
     function renderSignature() {
@@ -645,26 +775,29 @@
       el('pvMobile').textContent = inputs.mobile.value;
 
       const emailVal = inputs.email.value.trim();
-      const pvEmail = el('pvEmail');
-      pvEmail.textContent = emailVal;
-      pvEmail.href = emailVal ? `mailto:${emailVal}` : '#';
+      el('pvEmail').textContent = emailVal;
+      el('pvEmail').href = emailVal ? `mailto:${emailVal}` : '#';
 
-      // Logo (mặc định 70% của 560px, canh trái)
+      // Logo (mặc định 70% của 560px, canh trái - tự động chọn đúng bản Anh/Việt)
       const scalePercent = Number(inputs.logoScale.value) || 70;
       el('logoScaleValue').textContent = `${scalePercent}%`;
       const customWidth = Math.round(560 * (scalePercent / 100));
 
       const logoContainer = el('logoContainer');
-      const vcaLink = normalizeGoogleImageUrl(inputs.linkVca.value);
-      const acvLink = normalizeGoogleImageUrl(inputs.linkAcv.value);
+      const logoLinkMap = {
+        vca_vi: { url: normalizeGoogleImageUrl(inputs.linkVcaVi.value), alt: 'Logo Cảng HKQT Cần Thơ (VIE)' },
+        vca_en: { url: normalizeGoogleImageUrl(inputs.linkVcaEn.value), alt: 'Logo Can Tho International Airport (ENG)' },
+        acv_vi: { url: normalizeGoogleImageUrl(inputs.linkAcvVi.value), alt: 'Logo Tổng công ty ACV (VIE)' },
+        acv_en: { url: normalizeGoogleImageUrl(inputs.linkAcvEn.value), alt: 'Logo Airports Corporation of Vietnam (ENG)' }
+      };
 
-      if (currentLogoMode === 'cantho' && vcaLink) {
-        mountLogoImage(logoContainer, vcaLink, 'Logo Cảng HKQT Cần Thơ', customWidth);
-      } else if (currentLogoMode === 'acv' && acvLink) {
-        mountLogoImage(logoContainer, acvLink, 'Logo Tổng công ty ACV', customWidth);
+      const selectedLogo = logoLinkMap[currentLogoMode] || logoLinkMap.vca_vi;
+      if (selectedLogo && selectedLogo.url) {
+        mountLogoImage(logoContainer, selectedLogo.url, selectedLogo.alt, customWidth);
       } else {
-        const fallbackMode = currentLogoMode === 'acv' ? 'acv' : 'cantho';
-        logoContainer.innerHTML = buildAcvLogoSvg(fallbackMode, currentLang, scalePercent);
+        const fallbackMode = currentLogoMode.startsWith('acv') ? 'acv' : 'cantho';
+        const fallbackLang = currentLogoMode.endsWith('_en') ? 'en' : 'vi';
+        logoContainer.innerHTML = buildAcvLogoSvg(fallbackMode, fallbackLang, scalePercent);
       }
 
       // Thông tin đơn vị
@@ -686,15 +819,19 @@
     }
 
     // =========================================================================
-    // 5. QUẢN TRỊ ADMIN (CÀI ĐẶT LINK LOGO)
+    // 5. QUẢN TRỊ ADMIN (CÀI ĐẶT 4 LINK LOGO ANH/VIỆT)
     // =========================================================================
     function loadSavedLinks() {
       try {
-        inputs.linkVca.value = localStorage.getItem(STORAGE_KEYS.vca) || DEFAULT_LINKS.vca;
-        inputs.linkAcv.value = localStorage.getItem(STORAGE_KEYS.acv) || DEFAULT_LINKS.acv;
+        inputs.linkVcaVi.value = localStorage.getItem(STORAGE_KEYS.vca_vi) || DEFAULT_LINKS.vca_vi;
+        inputs.linkVcaEn.value = localStorage.getItem(STORAGE_KEYS.vca_en) || DEFAULT_LINKS.vca_en;
+        inputs.linkAcvVi.value = localStorage.getItem(STORAGE_KEYS.acv_vi) || DEFAULT_LINKS.acv_vi;
+        inputs.linkAcvEn.value = localStorage.getItem(STORAGE_KEYS.acv_en) || DEFAULT_LINKS.acv_en;
       } catch (e) {
-        inputs.linkVca.value = DEFAULT_LINKS.vca;
-        inputs.linkAcv.value = DEFAULT_LINKS.acv;
+        inputs.linkVcaVi.value = DEFAULT_LINKS.vca_vi;
+        inputs.linkVcaEn.value = DEFAULT_LINKS.vca_en;
+        inputs.linkAcvVi.value = DEFAULT_LINKS.acv_vi;
+        inputs.linkAcvEn.value = DEFAULT_LINKS.acv_en;
       }
     }
 
@@ -743,16 +880,18 @@
     el('btnLangVi').addEventListener('click', () => applyPreset('vi'));
     el('btnLangEn').addEventListener('click', () => applyPreset('en'));
 
-    el('btnLogoCanTho').addEventListener('click', () => {
-      currentLogoMode = 'cantho';
-      updateLogoModeButtons();
-      renderSignature();
-    });
-
-    el('btnLogoAcv').addEventListener('click', () => {
-      currentLogoMode = 'acv';
-      updateLogoModeButtons();
-      renderSignature();
+    const logoBtnMap = [
+      ['btnLogoVcaVi', 'vca_vi'],
+      ['btnLogoVcaEn', 'vca_en'],
+      ['btnLogoAcvVi', 'acv_vi'],
+      ['btnLogoAcvEn', 'acv_en']
+    ];
+    logoBtnMap.forEach(([btnId, mode]) => {
+      el(btnId).addEventListener('click', () => {
+        currentLogoMode = mode;
+        updateLogoModeButtons();
+        renderSignature();
+      });
     });
 
     // Lắng nghe thay đổi ở tất cả ô nhập liệu
@@ -775,23 +914,29 @@
 
     el('btnSaveAdminLinks').addEventListener('click', () => {
       try {
-        localStorage.setItem(STORAGE_KEYS.vca, inputs.linkVca.value.trim());
-        localStorage.setItem(STORAGE_KEYS.acv, inputs.linkAcv.value.trim());
+        localStorage.setItem(STORAGE_KEYS.vca_vi, inputs.linkVcaVi.value.trim());
+        localStorage.setItem(STORAGE_KEYS.vca_en, inputs.linkVcaEn.value.trim());
+        localStorage.setItem(STORAGE_KEYS.acv_vi, inputs.linkAcvVi.value.trim());
+        localStorage.setItem(STORAGE_KEYS.acv_en, inputs.linkAcvEn.value.trim());
       } catch (e) {}
       renderSignature();
       closeSettingsModal();
-      showToast('Đã lưu đường dẫn Logo thành công!');
+      showToast('Đã lưu cấu hình 4 đường dẫn Logo thành công!');
     });
 
     el('btnResetDefaultLinks').addEventListener('click', () => {
-      inputs.linkVca.value = DEFAULT_LINKS.vca;
-      inputs.linkAcv.value = DEFAULT_LINKS.acv;
+      inputs.linkVcaVi.value = DEFAULT_LINKS.vca_vi;
+      inputs.linkVcaEn.value = DEFAULT_LINKS.vca_en;
+      inputs.linkAcvVi.value = DEFAULT_LINKS.acv_vi;
+      inputs.linkAcvEn.value = DEFAULT_LINKS.acv_en;
       try {
-        localStorage.setItem(STORAGE_KEYS.vca, DEFAULT_LINKS.vca);
-        localStorage.setItem(STORAGE_KEYS.acv, DEFAULT_LINKS.acv);
+        localStorage.setItem(STORAGE_KEYS.vca_vi, DEFAULT_LINKS.vca_vi);
+        localStorage.setItem(STORAGE_KEYS.vca_en, DEFAULT_LINKS.vca_en);
+        localStorage.setItem(STORAGE_KEYS.acv_vi, DEFAULT_LINKS.acv_vi);
+        localStorage.setItem(STORAGE_KEYS.acv_en, DEFAULT_LINKS.acv_en);
       } catch (e) {}
       renderSignature();
-      showToast('Đã khôi phục 2 đường dẫn Logo mặc định!');
+      showToast('Đã khôi phục 4 file Logo 2026 mặc định!');
     });
 
     el('btnAdminLogout').addEventListener('click', () => {
@@ -822,7 +967,7 @@
       }
     });
 
-    // Tải ảnh PNG 3x sắc nét kèm xử lý CORS cho ảnh Google Drive
+    // Tải ảnh PNG 3x sắc nét (hỗ trợ trực tiếp file cục bộ cùng thư mục & xử lý CORS nếu là link ngoài)
     el('btnDownloadPng').addEventListener('click', async () => {
       const btn = el('btnDownloadPng');
       const originalHtml = btn.innerHTML;
@@ -834,17 +979,21 @@
       let originalImgSrc = null;
 
       try {
+        // Chỉ cần xử lý proxy CORS nếu ảnh nằm ở tên miền ngoài (ví dụ Google Drive)
         if (logoImg && logoImg.src && logoImg.src.startsWith('http')) {
-          originalImgSrc = logoImg.getAttribute('src');
-          const safeDataUrl = await convertExternalLogoToDataUrl(originalImgSrc);
-          if (safeDataUrl) {
-            await new Promise((resolve) => {
-              logoImg.onload = resolve;
-              logoImg.onerror = resolve;
-              logoImg.src = safeDataUrl;
-            });
-          } else {
-            showToast('Lưu ý: Ảnh Google Drive đang bị giới hạn tải trực tiếp, hãy thử nút Sao chép dán Gmail.');
+          const isSameOrigin = logoImg.src.startsWith(window.location.origin);
+          if (!isSameOrigin) {
+            originalImgSrc = logoImg.getAttribute('src');
+            const safeDataUrl = await convertExternalLogoToDataUrl(originalImgSrc);
+            if (safeDataUrl) {
+              await new Promise((resolve) => {
+                logoImg.onload = resolve;
+                logoImg.onerror = resolve;
+                logoImg.src = safeDataUrl;
+              });
+            } else {
+              showToast('Lưu ý: Ảnh từ đường dẫn ngoài đang bị giới hạn tải trực tiếp.');
+            }
           }
         }
 
