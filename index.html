@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -55,7 +54,7 @@
       box-shadow:
         0 0 8px 2px rgba(255, 255, 255, 0.98),
         0 0 18px 5px rgba(255, 255, 255, 0.85),
-        0 0 30px 9px rgba(255, 255, 255, 0.55) !important;
+        0 0 32px 10px rgba(255, 255, 255, 0.55) !important;
       text-shadow:
         0 0 6px rgba(255, 255, 255, 0.95),
         0 0 14px rgba(255, 255, 255, 0.85) !important;
@@ -73,11 +72,26 @@
     .q-row:nth-child(even) {
       background: #f8fafc;
     }
+    .q-row.needs-check {
+      border-left: 3px solid #f59e0b;
+    }
     .q-title {
       font-weight: 700;
       font-size: 13.5px;
       color: #0f172a;
       margin: 0 0 2px 0;
+    }
+    .chk-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-radius: 3px;
+      padding: 0 3px;
+      margin-left: 4px;
+      vertical-align: middle;
     }
     .opt-label {
       display: flex;
@@ -104,6 +118,14 @@
     }
     .opt-locked:hover {
       background-color: transparent;
+    }
+    .edit-mode .opt-label {
+      cursor: pointer !important;
+      border: 1px dashed transparent;
+    }
+    .edit-mode .opt-label:hover {
+      background-color: #dbeafe !important;
+      border-color: #3b82f6;
     }
     .opt-correct {
       background-color: #dcfce7 !important;
@@ -162,6 +184,8 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
     }
     #toast.show {
       opacity: 1;
@@ -193,7 +217,7 @@
       NGHIỆP VỤ ĐIỀU KHIỂN XE Ô TÔ THÔNG THƯỜNG – 2026
     </h1>
 
-    <!-- Tabs Bar (dark background to make white halo really pop) -->
+    <!-- Tabs Bar -->
     <div class="bg-blue-950 rounded px-2 py-2 flex items-center justify-center gap-3 mb-1">
       <button id="tab-exam" type="button" class="tab-btn tab-active px-4 py-1 rounded text-xs sm:text-sm cursor-pointer">
         Thi Thử (40)
@@ -206,7 +230,7 @@
     <!-- Note banner (compact, dismissible) -->
     <div id="key-warning" class="bg-amber-50 border border-amber-400 text-amber-900 text-[11px] px-2 py-1 rounded mb-1 flex items-start justify-between gap-2">
       <span>
-        <b>Lưu ý:</b> Đáp án mẫu hiện gán theo quy định & hình ảnh (do file đính kèm mất màu đỏ khi đọc text). Vui lòng đối chiếu lại câu <b>29–40</b> (NĐ162/123) và câu <b>3, 9, 11, 27, 47, 68, 72, 73, 80</b> với bản Word gốc. Có thể sửa nhanh bằng cách dời dấu <code>*</code> trong <code>rawData</code>.
+        <b>Lưu ý đáp án:</b> Các câu viền vàng (<span class="font-bold">3, 11, 29–40, 47, 68, 72, 73, 80</span>) nên đối chiếu chữ đỏ trong file PDF gốc. Vào <b>Ôn Tập (Full) → Chỉnh đáp án</b> để chọn trực tiếp, dán chuỗi nhanh hoặc xuất file HTML đã nhúng đáp án chuẩn.
       </span>
       <button type="button" onclick="document.getElementById('key-warning').remove()" class="font-bold text-amber-800 hover:text-black px-1">✕</button>
     </div>
@@ -274,9 +298,9 @@
 
     <!-- ==================== TAB 2: ÔN TẬP (FULL) ==================== -->
     <section id="panel-review" class="hidden">
-      <!-- Sticky Search Bar -->
-      <div class="sticky top-0 z-30 bg-white border border-slate-300 shadow-sm px-1.5 py-1 flex items-center gap-1.5">
-        <div class="relative flex-1">
+      <!-- Sticky Search + Key Tool Bar -->
+      <div class="sticky top-0 z-30 bg-white border border-slate-300 shadow-sm px-1.5 py-1 flex flex-wrap items-center gap-1">
+        <div class="relative flex-1 min-w-[180px]">
           <input
             id="review-search"
             type="text"
@@ -287,9 +311,45 @@
         <button id="clear-search" type="button" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2 py-1 rounded text-xs cursor-pointer">
           Xóa
         </button>
+        <button id="filter-check-btn" type="button" class="bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-900 font-bold px-2 py-1 rounded text-xs cursor-pointer whitespace-nowrap" title="Chỉ hiện các câu cần đối chiếu PDF">
+          Cần rà soát
+        </button>
+        <button id="toggle-edit-key" type="button" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-2 py-1 rounded text-xs cursor-pointer whitespace-nowrap">
+          Chỉnh đáp án
+        </button>
         <span id="review-count" class="px-1.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-900 font-bold text-xs whitespace-nowrap">
           80/80 câu
         </span>
+      </div>
+
+      <!-- Collapsible Answer Key Editor Panel -->
+      <div id="edit-key-panel" class="hidden bg-indigo-50 border border-t-0 border-indigo-300 px-2 py-1.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+          <span class="font-bold text-indigo-950">
+            Chế độ chỉnh đáp án đang BẬT: bấm thẳng vào dòng đáp án đúng bên dưới, hoặc dán chuỗi nhanh:
+          </span>
+          <span id="custom-key-status" class="text-[11px] font-semibold text-indigo-700"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1">
+          <input
+            id="bulk-key-input"
+            type="text"
+            placeholder="VD: 1a 2a 3b 4d ... 80c (hoặc dán 80 chữ cái liền nhau)"
+            class="flex-1 min-w-[220px] border border-indigo-300 rounded px-2 py-1 text-xs bg-white focus:outline-none focus:border-indigo-600"
+          />
+          <button id="apply-bulk-key" type="button" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-2 py-1 rounded cursor-pointer">
+            Áp dụng
+          </button>
+          <button id="copy-key-btn" type="button" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-2 py-1 rounded cursor-pointer">
+            Copy chuỗi
+          </button>
+          <button id="export-html-btn" type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-2 py-1 rounded cursor-pointer">
+            Xuất HTML chuẩn
+          </button>
+          <button id="reset-key-btn" type="button" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2 py-1 rounded cursor-pointer">
+            Mặc định
+          </button>
+        </div>
       </div>
 
       <!-- Review Questions Container -->
@@ -305,7 +365,8 @@
     // 1. DỮ LIỆU RAW TEXT (Đặt dấu '*' trước chữ cái đáp án đúng để sửa nhanh)
     //    KHÔNG ĐẢO THỨ TỰ CÂU HỎI - KHÔNG ĐẢO THỨ TỰ ĐÁP ÁN
     // =========================================================================
-    const rawData = `
+    const KEY_VERSION = "oto2026_v2";
+    const rawData = /*RAWDATA_START*/`
 Câu 1: Theo quy định của Thông tư 52, khi có tàu bay đang lăn, người, phương tiện, trang thiết bị không được di chuyển cắt ngang đường lăn và phải giữ khoảng cách an toàn tối thiểu như thế nào?
 *a. 200 m phía sau và 125 m phía trước một tàu bay đang lăn
 b. 125 m phía sau và 200 m phía trước một tàu bay đang lăn
@@ -317,4 +378,1160 @@ b. Không được di chuyển, dừng, đỗ bên trong khu vực an toàn cho 
 c. Tuyệt đối không được di chuyển tại khu vực an toàn cho tàu bay.
 Câu 3: Theo quy định của Thông tư 52, khi hoạt động trong khu vực an toàn vị trí đỗ tàu bay, cầu hành khách tại vị trí trên hố van tra nạp nhiên liệu ngầm và hố van trụ nước cứu hỏa ngầm người, phương tiện, thiết bị phải thực hiện như thế nào?
 *a. Phương tiện không được dừng, đỗ trên hố van tra nạp nhiên liệu ngầm, hố van trụ nước cứu hỏa ngầm
-b. Phương tiện, thiết
+b. Phương tiện, thiết bị không được đỗ trên hố van tra nạp nhiên liệu ngầm, hố van trụ nước cứu hỏa ngầm
+c. Người, phương tiện, thiết bị không được đứng trên hố van tra nạp nhiên liệu ngầm, hố van trụ nước cứu hỏa ngầm
+d. a, b và c đều sai
+Câu 4: Theo quy định của Thông tư 52, người hoạt động trong khu bay phải tuân thủ quy định nào sau đây?
+a. Tuân thủ các quy định về công tác đảm bảo an ninh, an toàn tại khu bay, đeo thẻ kiểm soát an ninh hàng không do cơ quan có thẩm quyền cấp còn hiệu lực
+b. Mặc áo phản quang hoặc áo có gắn dải phản quang
+c. Trang bị bộ đàm hoặc thiết bị phù hợp liên lạc hai chiều, đảm bảo giữ liên lạc thường xuyên và tuyệt đối tuân thủ huấn lệnh của đài kiểm soát tại sân bay trên tần số được quy định tại mỗi cảng hàng không, sân bay. Trong trường hợp không có điều kiện để trang bị bộ đàm hoặc thiết bị phù hợp, phải có người phụ trách, giám sát mang theo bộ đàm hoặc thiết bị phù hợp để duy trì liên lạc
+*d. Cả a, b và c
+Câu 5: Theo quy định của Thông tư 52, khi điều khiển phương tiện, vận hành thiết bị, người hoạt động trong khu bay phải tuân thủ các giới hạn tốc độ tối đa nào sau đây?
+a. 05 km/h trong khu vực an toàn vị trí đỗ tàu bay
+b. 35 km/h trên đường công vụ trên sân đỗ tàu bay
+c. 50 km/h trên đường công vụ ngoài sân đỗ tàu bay, đường phục vụ công tác tuần tra sân bay
+*d. Cả a, b và c
+Câu 6: Theo quy định của Thông tư 52, người hoạt động trong khu bay khi điều khiển phương tiện di chuyển trên đường công vụ, tại các giao điểm giữa đường công vụ và đường lăn, người điều khiển phương tiện phải làm gì?
+a. Quan sát và dừng lại để tàu bay lăn.
+*b. Quan sát, dừng lại để tàu bay lăn và đợi hiệu lệnh mới được tiếp tục di chuyển.
+c. Dừng lại và đợi hiệu lệnh mới được tiếp tục di chuyển.
+d. Dừng lại để tàu bay lăn.
+Câu 7: Theo quy định của Thông tư 52, người hoạt động trong khu bay khi điều khiển phương tiện di chuyển trên đường công vụ, tại các giao điểm giữa đường công vụ và vệt dẫn từ tim đường lăn đến vị trí đỗ tàu bay, người điều khiển phương tiện phải làm gì?
+a. Giảm tốc độ, quan sát hoạt động của tàu bay, dừng phương tiện tại vị trí theo quy định để đảm bảo khoảng cách an toàn tối thiểu theo quy định đối với tàu bay khi thấy tàu bay di chuyển
+*b. Giảm tốc độ, quan sát hoạt động của tàu bay, dừng phương tiện tại vị trí theo quy định để đảm bảo khoảng cách an toàn đối với tàu bay khi thấy tàu bay di chuyển, chỉ được phép di chuyển khi tàu bay đã lăn qua khỏi điểm giao cắt đảm bảo khoảng cách an toàn đối với tàu bay
+c. Dừng phương tiện tại vị trí theo quy định để đảm bảo khoảng cách an toàn đối với tàu bay khi thấy tàu bay di chuyển, chỉ được phép di chuyển khi tàu bay đã lăn qua khỏi điểm giao cắt đảm bảo khoảng cách an toàn đối với tàu bay
+Câu 8: Theo quy định của Thông tư 52, khi tiếp cận tàu bay, người điều khiển phương tiện phải tuân theo các quy tắc nào sau đây?
+a. Chỉ được phép tiếp cận khi tàu bay đã dừng hẳn, đã chèn bánh, động cơ chính đã tắt, đèn cảnh báo chống va chạm đã tắt, trừ trường hợp tàu bay phải có phương tiện hỗ trợ mới tắt được động cơ và phải có tín hiệu xác nhận đảm bảo từ nhân viên thông thoại với tổ lái; Tiếp cận tàu bay theo đúng thứ tự quy định trong tài liệu khai thác tàu bay.
+b. Đỗ đúng vị trí theo sơ đồ phục vụ của từng loại tàu bay và không được ảnh hưởng đến hoạt động của các phương tiện khác hoạt động trên khu bay; Đảm bảo có người hướng dẫn đối với các phương tiện tiếp cận tàu bay, trừ các phương tiện có hệ thống tự động tiếp cận tàu bay.
+*c. Cả a và b đúng
+d. Cả a và b sai
+Câu 9: Theo quy định của Thông tư 52, khi đang vận hành, điều khiển các phương tiện, trang thiết bị mặt đất trong khu bay đối với trường hợp khẩn cấp hoặc bộ đàm liên lạc hỏng, người vận hành, điều khiển các phương tiện, trang thiết bị mặt đất có được sử dụng điện thoại di động để liên lạc không?
+a. Không.
+*b. Có.
+c. Thông báo ngay với Lãnh đạo đơn vị và chờ xin ý kiến chỉ đạo.
+d. Tùy từng trường hợp cụ thể được quy định tại quy chế an toàn của từng cảng hàng không, sân bay.
+Câu 10: Theo quy định của Thông tư 52, phương tiện, thiết bị hoạt động trong khu bay phải có Giấy phép gì?
+*a. Giấy phép kiểm soát an ninh hàng không theo quy định do cơ quan có thẩm quyền cấp còn hiệu lực.
+b. Giấy phép kiểm soát an ninh hàng không theo quy định do đơn vị sử dụng phương tiện cấp.
+c. Giấy chứng nhận phương tiện thiết bị được phép hoạt động trong khu bay còn hiệu lực.
+Câu 11: Theo quy định của Thông tư 52, khi vận hành các phương tiện, thiết bị trong khu bay vào ban đêm hoặc khi trời mù, trời mưa, tầm nhìn hạn chế, phương tiện phải được bật đèn như thế nào?
+a. Bật đèn chiếu gần (đèn cốt), đèn xoay hoặc đèn nháy (đèn cảnh báo) và không dùng đèn pha (đèn chiếu xa)
+*b. Bật đèn chiếu gần (đèn cốt), đèn xoay hoặc đèn nháy (đèn cảnh báo) và không dùng đèn pha (đèn chiếu xa), ngoại trừ xe kéo đẩy tàu bay đang kéo, đẩy tàu bay
+c. Theo quy định tại Tài liệu khai thác cảng hàng không, sân bay
+Câu 12: Theo quy định của Thông tư 52, phương tiện, thiết bị nào hoạt động trong khu bay phải được trang bị vật chèn bánh?
+a. Theo quy định của nhà sản xuất phương tiện, thiết bị.
+b. Phương tiện, thiết bị không có chân chống.
+c. Phương tiện, thiết bị không có chân chống trừ phương tiện, thiết bị có trang bị khóa liên động.
+*d. Phương tiện, thiết bị không có chân chống (không bao gồm đô-ly, moóc chở hàng hóa, phương tiện tra nạp nhiên liệu cho tàu bay có trang bị hệ thống khóa liên động, cần đẩy tàu bay, thiết bị chống đuôi tàu bay).
+Câu 13: Theo quy định của Thông tư 52, khi người điều khiển phương tiện tại khu vực hạn chế của cảng hàng không, sân bay không có giấy phép điều khiển, vận hành phương tiện, thiết bị hoạt động tại khu vực hạn chế của cảng hàng không, sân bay nếu muốn điều khiển phương tiện di chuyển trong khu bay thì phải tuân thủ quy định nào?
+*a. Có phương tiện của người khai thác cảng hàng không, sân bay dẫn đường, trừ trường hợp các phương tiện thi công đã xác định luồng tuyến di chuyển theo phương án được cơ quan có thẩm quyền phê duyệt
+b. Có phương tiện của người khai thác cảng hàng không, sân bay dẫn đường
+c. Có phương tiện của Cảng vụ hàng không dẫn đường
+d. Không có Giấy phép không được điều khiển phương tiện trong khu bay
+Câu 14: Theo quy định của Thông tư 52, trong khu bay khi không hoạt động hoặc khi kết thúc phục vụ chuyến bay, các phương tiện, thiết bị phải được đỗ tập kết tại đâu?
+a. Đỗ tập kết trong phạm vi giới hạn an toàn xung quanh tàu bay.
+b. Đỗ tập kết tại sân đỗ tàu bay trước nhà ga hành khách.
+*c. Đỗ tập kết trong phạm vi giới hạn khu vực tập kết phương tiện, thiết bị theo quy định.
+d. Đỗ tập kết tại khu tập kết phương tiện thiết bị có gắn biển báo theo quy định.
+Câu 15: Theo quy định của Thông tư 52, tốc độ di chuyển tối đa cho phép của phương tiện trong khu vực an toàn vị trí đỗ tàu bay được quy định như thế nào?
+*a. 05 km/h
+b. 10 km/h
+c. 15 km/h
+d. 25 km/h
+Câu 16: Theo quy định của Thông tư 52, tốc độ di chuyển tối đa cho phép của phương tiện trên đường công vụ trên sân đỗ tàu bay được quy định như thế nào?
+a. 25 km/h
+b. 30 km/h
+*c. 35 km/h
+d. 40 km/h
+Câu 17: Theo quy định của Thông tư 52, tốc độ di chuyển tối đa cho phép của phương tiện trên đường công vụ ngoài sân đỗ tàu bay, đường phục vụ công tác tuần tra sân bay được quy định như thế nào?
+a. 40 km/h
+b. 45 km/h
+*c. 50 km/h
+d. 55 km/h
+Câu 18: Theo quy định của Thông tư 52, người, phương tiện, thiết bị hoạt động trên khu bay phải ưu tiên, nhường đường cho các loại phương tiện nào sau đây?
+a. Ưu tiên, nhường đường cho xe, phương tiện tham gia ứng phó tình huống khẩn nguy sân bay, phục vụ chuyến bay chuyên cơ
+b. Ưu tiên nhường đường cho phương tiện, xe kéo đẩy đang kéo, đẩy tàu bay
+*c. Cả a và b
+d. a đúng, b sai
+Câu 19: Theo quy định của Thông tư 52, người và phương tiện khi tham gia hoạt động trên đường cất hạ cánh, đường lăn phải được sự đồng ý và tuân thủ nghiêm hướng dẫn của ai?
+*a. Kiểm soát viên không lưu; đảm bảo liên lạc được thông suốt và liên tục trong quá trình hoạt động
+b. Kiểm soát viên không lưu hoặc nhân viên điều hành sân đỗ
+c. Kiểm soát viên không lưu và nhân viên điều hành sân đỗ
+d. Kiểm soát viên không lưu
+Câu 20: Theo quy định của Thông tư 52, hoạt động của người, phương tiện khi di chuyển trên đường cất hạ cánh, đường lăn, khi nhận được yêu cầu di chuyển ra khỏi đường cất hạ cánh, đường lăn từ đài kiểm soát tại sân bay, người, phương tiện phải nhanh chóng di chuyển đảm bảo khoảng cách an toàn theo quy định như thế nào?
+a. Người, phương tiện phải nhanh chóng di chuyển đảm bảo khoảng cách an toàn theo quy định
+*b. Người, phương tiện phải nhanh chóng di chuyển đảm bảo khoảng cách an toàn theo quy định so với tim đường cất hạ cánh, đường lăn
+c. Người, phương tiện phải nhanh chóng di chuyển đảm bảo khoảng cách an toàn theo quy định tại tài liệu khai thác sân bay
+d. Người, phương tiện phải nhanh chóng di chuyển đảm bảo khoảng cách an toàn theo quy định tại quy chế an toàn của cảng.
+Câu 21: Theo quy định của Thông tư 52, người và phương tiện đang di chuyển trên đường lăn có phải dừng chờ tại vị trí chờ trên đường lăn trước khi lên đường cất hạ cánh hoặc tại các giao điểm của các đường lăn không?
+a. Có
+b. Không
+*c. Phải dừng chờ, trừ khi được phép của đài kiểm soát tại sân bay
+d. Phải dừng chờ, trừ khi được phép của nhân viên an ninh hàng không
+Câu 22: Theo quy định của Thông tư 52, người sử dụng bộ đàm trong khu bay phải thực hiện những điều gì sau đây?
+a. Người sử dụng bộ đàm phải điều chỉnh đúng tần số quy định, duy trì liên lạc hai chiều và không được phép chen ngang, làm gián đoạn liên lạc.
+b. Việc trao đổi thông tin trên tần số với đài kiểm soát tại sân bay phải ngắn gọn, nêu rõ người gọi, người nghe.
+c. Không được phép việc sử dụng bộ đàm vào mục đích riêng.
+*d. Cả a, b và c
+Câu 23: Theo quy định của Thông tư 52, xử lý ban đầu đối với các sự cố, vụ việc liên quan đến người và phương tiện hoạt động tại khu bay, đối với phương tiện, thiết bị khi hoạt động trên đường cất hạ cánh, đường lăn, sân đỗ tàu bay gặp sự cố hoặc hư hỏng, người điều khiển phương tiện, thiết bị phải làm gì?
+*a. Thông báo ngay cho đài kiểm soát tại sân bay, người khai thác cảng hàng không, sân bay.
+b. Thông báo ngay cho cảng vụ hàng không.
+c. Thông báo ngay cho người khai thác và quản lý phương tiện.
+Câu 24: Theo quy định của Thông tư 52, phải có nhân viên cảnh giới trong quá trình kéo, đẩy tàu bay trong các trường hợp nào sau đây?
+a. Tàu bay không thể bật đèn chống va chạm, đèn đầu mút cánh tàu bay, phải có nhân viên cảnh giới ở hai bên đầu mút cánh tàu bay
+b. Có hoạt động xây dựng, sửa chữa trên đường lăn hoặc lân cận vị trí đỗ làm hạn chế khoảng cách an toàn đối với tàu bay; Điều kiện thời tiết làm hạn chế tầm nhìn khi hoạt động
+c. Tàu bay khi được đẩy ra hoặc kéo vào; lăn ra hoặc lăn vào vị trí đỗ mà bên cạnh có tàu bay, phương tiện, thiết bị khác khác đỗ thì phải có người cảnh giới ở hai bên đầu mút cánh tàu bay
+*d. Cả a, b và c
+Câu 25: Theo quy định của Thông tư 52, trên các cầu hành khách phải có biển báo ghi rõ nội dung gì?
+*a. Độ cao giới hạn đối với phương tiện, thiết bị vận hành dưới cầu hành khách.
+b. Độ cao tối thiểu đối với phương tiện, thiết bị vận hành dưới cầu hành khách.
+c. Tốc độ tối đa của phương tiện vận hành dưới cầu khách.
+Câu 26: Theo quy định của Thông tư 52, khi tra nạp nhiên liệu cho tàu bay hành khách và nhân viên trên tàu bay không được sử dụng bất cứ thiết bị như thế nào?
+a. Bật lửa, pin các loại
+b. Thiết bị phát sáng
+*c. Thiết bị có thể phát lửa
+Câu 27: Theo quy định của Thông tư 52, đối với công tác phòng, chống thiên tai và khẩn nguy sân bay tại cảng hàng không, sân bay, ai được phép huy động thiết bị, phương tiện của các doanh nghiệp hoạt động trên địa bàn cảng hàng không, sân bay?
+*a. Người khai thác cảng hàng không, sân bay.
+b. Người quản lý thiết bị, phương tiện.
+c. Cảng vụ hàng không.
+d. Chính quyền địa phương.
+Câu 28: Theo quy định của Luật HKDD Việt Nam, nhân viên hàng không khi thực hiện nhiệm vụ phải mang theo các loại giấy tờ gì?
+*a. Giấy phép, chứng chỉ chuyên môn phù hợp do Bộ Giao thông vận tải cấp hoặc công nhận.
+b. Giấy phép, chứng chỉ chuyên môn, bằng lái xe theo quy định của pháp luật
+c. Giấy phép, chứng chỉ chuyên môn của người khai thác cảng hàng không, sân bay.
+Câu 29: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi làm hư hỏng phương tiện, trang bị, thiết bị trong cảng hàng không, sân bay như sau:
+a. Cảnh cáo
+b. Phạt tiền từ 500.000 đồng đến 1.000.000 đồng
+*c. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng
+d. Phạt tiền từ 1.000.000 đồng đến 5.000.000 đồng
+Câu 30: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi không mặc áo phản quang hoặc áo có gắn dải phản quang khi hoạt động trong khu bay như sau:
+a. Cảnh cáo
+*b. Phạt tiền từ 500.000 đồng đến 1.000.000 đồng
+c. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng
+d. Phạt tiền từ 1.000.000 đồng đến 5.000.000 đồng
+Câu 31: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi chuyển làn đường không đúng nơi cho phép khi điều khiển phương tiện trong cảng hàng không, sân bay như sau:
+*a. Phạt tiền từ 500.000 đồng đến 1.000.000 đồng
+b. Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng
+c. Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng
+d. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng
+Câu 32: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi không giảm tốc độ hoặc không có tín hiệu báo trước khi điều khiển phương tiện trong cảng hàng không, sân bay như sau:
+*a. Phạt tiền từ 500.000 đồng đến 1.000.000 đồng
+b. Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng
+c. Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng
+d. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng
+Câu 33: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi điều khiển phương tiện di chuyển trong khu vực sân đỗ tàu bay khi không được phép như sau:
+*a. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng
+b. Phạt tiền từ 2.000.000 đồng đến 3.000.000 đồng
+c. Phạt tiền từ 1.000.000 đồng đến 2.000.000 đồng
+d. Phạt tiền từ 500.000 đồng đến 1.000.000 đồng
+Câu 34: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi điều khiển phương tiện hoạt động ngoài khu vực an toàn cho tàu bay quá tốc độ từ 10km/h trở lên như sau:
+a. Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng
+b. Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng
+*c. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng
+d. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng
+Câu 35: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi điều khiển phương tiện hoạt động trong khu vực an toàn cho tàu bay quá tốc độ quy định như sau:
+*a. Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng
+b. Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng
+c. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng
+d. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng
+Câu 36: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi di chuyển trên đường cất hạ cánh, đường lăn khi không được phép như sau:
+*a. Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng
+b. Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng
+c. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng
+d. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng
+Câu 37: Theo quy định tại Nghị định 162, hình thức xử phạt đối với hành vi để phương tiện, trang bị, thiết bị trong cảng hàng không, sân bay không đúng quy định như sau:
+*a. Phạt tiền từ 1.000.000 đồng đến 3.000.000 đồng
+b. Phạt tiền từ 3.000.000 đồng đến 5.000.000 đồng
+c. Phạt tiền từ 5.000.000 đồng đến 7.000.000 đồng
+d. Phạt tiền từ 5.000.000 đồng đến 10.000.000 đồng
+Câu 38: Theo quy định tại Nghị định 162 và Nghị định 123, hình thức xử phạt bổ sung đối với nhân viên hàng không có hành vi điều khiển phương tiện chạy vào khu vực cấm trong cảng hàng không, sân bay như sau:
+a. Tước quyền sử dụng giấy phép 01 tháng
+b. Tước quyền sử dụng giấy phép 02 tháng
+*c. Tước quyền sử dụng giấy phép 03 tháng
+d. Tước quyền sử dụng giấy phép từ 03 tháng đến 05 tháng
+Câu 39: Theo quy định tại Nghị định 162 và Nghị định 123, hình thức xử phạt bổ sung đối với nhân viên hàng không có hành vi điều khiển phương tiện đi không đúng luồng, tuyến, làn đường hoặc phần đường trong cảng hàng không, sân bay như sau:
+*a. Tước quyền sử dụng giấy phép 01 tháng
+b. Tước quyền sử dụng giấy phép 02 tháng
+c. Tước quyền sử dụng giấy phép 03 tháng
+d. Tước quyền sử dụng giấy phép từ 03 tháng đến 05 tháng
+Câu 40: Theo quy định tại Nghị định 162 và Nghị định 123, hình thức xử phạt bổ sung đối với nhân viên hàng không có hành vi điều khiển phương tiện di chuyển trong khu vực sân đỗ tàu bay khi không được như sau:
+a. Tước quyền sử dụng giấy phép 01 tháng
+*b. Tước quyền sử dụng giấy phép 02 tháng
+c. Tước quyền sử dụng giấy phép 03 tháng
+d. Tước quyền sử dụng giấy phép từ 03 tháng đến 05 tháng
+Câu 41: Trong quá trình hoạt động trên sân đỗ tàu bay, khi xảy ra sự cố, tai nạn nhưng không gây hậu quả nghiêm trọng và không cản trở cho hoạt động bay phải xử lý thế nào?
+a. Báo cho cán bộ trực để xử lý
+*b. Báo ngay cho trực ban trưởng sân bay và giữ nguyên hiện trường cho đến khi cơ quan chức năng có mặt để xử lý
+c. Báo cho đơn vị chủ quản và nhanh chóng thu dọn hiện trường
+Câu 42: Khi nhận được thông tin về điều kiện thời tiết cực đoan/sấm, sét nhân viên điều khiển vận hành cần làm gì?
+a. Chủ động trú ẩn tại các khu vực an toàn
+b. Tạm dừng các công việc trên cao, không sử dụng tai nghe, bộ đàm liên lạc
+c. Vẫn khai thác bình thường, tránh những điểm có sét
+*d. Cả a và b
+Câu 43: Trong điều kiện tầm nhìn hạn chế nhân viên điều khiển vận hành đang di chuyển trên sân đỗ tàu bay cần làm gì?
+*a. Bật đèn nhận biết, di chuyển đúng làn đường, kiểm soát tốc độ, chú ý khi chuyển hướng hoặc những điểm giao cắt
+b. Bật đèn chiếu sáng (pha)
+c. Dừng khai thác
+Câu 44: Theo quy định tại Thông tư 34, khu vực tập kết trang thiết bị mặt đất được sơn màu gì?
+a. Màu đỏ
+b. Màu vàng
+*c. Màu trắng
+Câu 45: Theo quy định tại Thông tư 34, giới hạn an toàn vị trí đỗ của tàu bay được sơn màu gì trên sân đỗ tại mỗi vị trí đỗ của tàu bay?
+*a. Màu đỏ
+b. Màu vàng
+c. Màu trắng
+Câu 46: Theo quy định tại Thông tư 34, vị trí đỗ tàu bay được sơn màu gì trên sân đỗ tàu bay?
+a. Màu đỏ
+*b. Màu vàng
+c. Màu trắng
+Câu 47: Theo quy định tại Thông tư 34, ý nghĩa của vệt sơn kép màu vàng được sơn tại các khu vực ranh giới sân đỗ tàu bay?
+*a. Đường giới hạn sân đỗ tàu bay
+b. Đường giới hạn phạm vi an toàn bãi đỗ tàu bay
+c. Đường lưu thông của các phương tiện khu bay
+Câu 48: Theo quy định tại Thông tư 34, sơn tín hiệu đường công vụ được sơn màu gì trên mặt sân, đường nhằm đảm bảo an toàn cho các hoạt động khai thác tàu bay trên sân đỗ?
+a. Màu đỏ
+b. Màu vàng
+*c. Màu trắng
+Câu 49: Theo quy định tại Thông tư 34, khu vực giới hạn di chuyển cầu hành khách được sơn màu gì dưới cầu hành khách?
+*a. Màu đỏ
+b. Màu vàng
+c. Màu trắng
+Câu 50: Theo quy định tại Thông tư 34, tim đường lăn được sơn như thế nào?
+a. Màu đỏ
+b. Màu trắng
+*c. Màu vàng
+Câu 51: Theo quy định tại Thông tư 34, sơn tín hiệu vị trí dừng chờ lên đường cất hạ cánh được quy định như thế nào?
+*a. Sơn màu vàng tại nút giao với đường CHC
+b. Sơn màu trắng tại nút giao với đường CHC
+c. Sơn màu đỏ tại nút giao với đường CHC
+Câu 52: Theo quy định tại Thông tư 34, sơn tín hiệu chỉ dẫn bắt buộc trên đường lăn được quy định như thế nào?
+*a. Nền màu đỏ với dòng chữ màu trắng
+b. Nền màu đỏ với dòng chữ màu đen
+c. Nền màu vàng với dòng chữ màu trắng
+d. Nền màu trắng với dòng chữ màu đen
+Câu 53: Theo quy định tại TCCS 14, biển báo số hiệu đường cất hạ cánh được quy định như thế nào?
+*a. Có nền màu đỏ, chữ số màu trắng
+b. Có nền màu đỏ, chữ số màu vàng
+c. Có nền màu vàng, chữ số màu đen
+d. Có nền màu vàng, chữ số màu trắng
+Câu 54: Theo quy định tại Thông tư 34, sơn tín hiệu chỉ dẫn bắt buộc trên đường lăn được quy định như thế nào?
+*a. Nền màu đỏ với dòng chữ màu trắng
+b. Nền màu đỏ với dòng chữ màu đen
+c. Nền màu vàng với dòng chữ màu trắng
+d. Nền màu trắng với dòng chữ màu đen
+Câu 55: Theo quy định tại TCCS 14, biển báo đích đến được quy định như thế nào?
+a. Có ký tự màu đỏ trên nền màu trắng
+b. Có ký tự màu đen trên nền màu trắng
+*c. Có ký tự màu đen trên nền màu vàng
+d. Có ký tự màu vàng trên nền màu đen
+Câu 56: Theo quy định tại TCCS 14, biển báo lối ra đường cất hạ cánh được quy định như thế nào?
+a. Có ký tự màu đỏ trên nền màu trắng
+b. Có ký tự màu đen trên nền màu trắng
+*c. Có ký tự màu đen trên nền màu vàng
+d. Có ký tự màu vàng trên nền màu đen
+Câu 57: Theo quy định tại TCCS 14, biển báo vị trí nút giao cất cánh được quy định như thế nào?
+a. Có ký tự màu đỏ trên nền màu trắng
+b. Có ký tự màu đen trên nền màu trắng
+*c. Có ký tự màu đen trên nền màu vàng
+d. Có ký tự màu vàng trên nền màu đen
+Câu 58: Theo quy định tại Thông tư 28 khi có thông báo hạn chế khai thác, người và các phương tiện không phục vụ chuyến bay chuyên cơ đang hoạt động tại các khu vực liên quan đến hoạt động của chuyến bay chuyên cơ phải?
+*a. Khẩn trương điều khiển phương tiện rời khỏi khu vực liên quan đến hoạt động của chuyến bay chuyên cơ
+b. Tạm ngừng hoạt động
+Câu 59: Hình vẽ bên được hiểu như thế nào? [IMG:59]
+*a. Đèn pha.
+b. Đèn cốt.
+c. Đèn lùi.
+d. Lau đèn trước.
+Câu 60: Hình vẽ bên được hiểu như thế nào? [IMG:60]
+a. Đèn pha.
+b. Đèn lùi
+c. Lau đèn trước
+*d. Đèn cốt.
+Câu 61: Hình vẽ bên được hiểu như thế nào? [IMG:61]
+a. Đèn pha.
+*b. Đèn lùi
+c. Đèn cốt
+d. Lau đèn trước
+Câu 62: Hình vẽ bên được hiểu như thế nào? [IMG:62]
+a. Đèn chống mù trước
+b. Đèn làm việc xoay được
+c. Đèn làm việc cố định
+*d. Đèn chống mù sau
+Câu 63: Hình vẽ bên được hiểu như thế nào? [IMG:63]
+a. Đèn chống mù sau
+*b. Đèn chống mù trước
+c. Đèn làm việc xoay được
+d. Đèn làm việc cố định
+Câu 64: Hình vẽ bên được hiểu như thế nào? [IMG:64]
+*a. Phanh tay
+b. Kéo phanh
+c. Nhả phanh
+d. Hỏng phanh
+Câu 65: Hình vẽ bên được hiểu như thế nào? [IMG:65]
+a. Nhiên liệu
+b. Nhớt động cơ
+c. Nhiệt độ dầu
+*d. Nhiệt độ làm mát
+Câu 66: Hình vẽ bên được hiểu như thế nào? [IMG:66]
+a. Nhiệt độ làm mát
+b. Nhớt động cơ
+*c. Nhiên liệu
+d. Mức dầu bôi trơn
+Câu 67: Hình vẽ bên được hiểu như thế nào? [IMG:67]
+*a. Còi
+b. Nhiên liệu
+c. Nhiệt độ làm mát
+d. Nhớt động cơ
+Câu 68: Hình vẽ bên được hiểu như thế nào? [IMG:68]
+a. Nhiên liệu
+*b. Nhớt động cơ
+c. Nhiệt độ làm mát
+d. Mức dầu bôi trơn
+Câu 69: Hình vẽ bên được hiểu như thế nào? [IMG:69]
+a. Chuyển động về phía trước
+*b. Trung hòa
+c. Chuyển động lùi
+Câu 70: Hình vẽ bên được hiểu như thế nào? [IMG:70]
+*a. Thu chân chống
+b. Hạ chân chống
+c. Nâng lên
+d. Hạ xuống
+Câu 71: Hình vẽ bên được hiểu như thế nào? [IMG:71]
+a. Thu chân chống
+*b. Hạ chân chống
+c. Nâng lên
+d. Hạ xuống
+Câu 72: Hình vẽ bên được hiểu như thế nào? [IMG:72]
+a. Chuyển động tiến
+*b. Rút chèn hoặc thu chân chống
+c. Chuyển động lùi
+d. Chặn chống, chèn làm việc hoặc lắp vào
+Câu 73: Hình vẽ bên được hiểu như thế nào? [IMG:73]
+a. Chuyển động tiến
+b. Tháo hoặc ngắt chân chống, chèn
+c. Chuyển động lùi
+*d. Đóng chèn hoặc hạ chân chống
+Câu 74: Trong khu vực hạn chế của cảng hàng không, sân bay ký hiệu dưới có ý nghĩa gì? [IMG:74]
+a. Cho biết hướng ra đường lăn S1
+*b. Cho biết vị trí trên đường lăn S1, đi thẳng là sân đỗ
+c. Cho biết hướng di chuyển từ sân đỗ
+Câu 75: Trong khu vực hạn chế của cảng hàng không, sân bay, ký hiệu dưới có ý nghĩa gì? [IMG:75]
+a. Cho biết vị trí sân đỗ, đi thẳng ra S4
+*b. Cho biết vị trí trên đường lăn S4, đi thẳng vào sân đỗ, rẽ phải và rẽ trái là đường lăn S1
+c. Cho biết vị trí trên đường lăn S1, rẽ phải và rẽ trái là đường lăn S4
+Câu 76: Trong khu vực hạn chế của cảng hàng không, sân bay ký hiệu dưới có ý nghĩa gì? [IMG:76]
+*a. Tín hiệu vị trí đỗ tàu bay
+b. Tín hiệu cách vị trí đỗ tàu bay là 16m
+c. Tín hiệu ưu tiên cho tàu bay
+Câu 77: Trong khu vực hạn chế của cảng hàng không, sân bay, ký hiệu dưới có ý nghĩa gì? [IMG:77]
+a. Tín hiệu vị trí đỗ tàu bay
+*b. Tín hiệu chỉ dẫn vào vị trí đỗ tàu bay
+c. Tín hiệu ưu tiên cho tàu bay
+Câu 78: Trong khu vực hạn chế của cảng hàng không, sân bay ký hiệu này được đặt ở vị trí nào trên sân đỗ? [IMG:78]
+*a. Trên đường công vụ
+b. Trên các đường lăn tàu bay vào vị trí đỗ
+c. Trên đường cất hạ cánh
+Câu 79: Trong khu vực hạn chế của cảng hàng không, sân bay, ký hiệu này được đặt ở vị trí nào trên sân đỗ? [IMG:79]
+a. Trên đường công vụ
+b. Trên các đường lăn tàu bay vào vị trí đỗ
+*c. Trong các vị trí đỗ tàu bay
+Câu 80: Trong khu vực hạn chế của cảng hàng không, sân bay ký hiệu này được phép? [IMG:80]
+a. Đỗ
+b. Dừng
+*c. Đỗ, dừng
+`/*RAWDATA_END*/;
+
+    // Danh sách các câu cần người dùng đối chiếu lại chữ đỏ trong PDF gốc
+    const CHECK_SET = new Set([3, 11, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 47, 68, 72, 73, 80]);
+
+    // =========================================================================
+    // 2. BỘ HÌNH MINH HỌA SVG OFFLINE (CÂU 59–80)
+    // =========================================================================
+    const svgMap = {
+      "59": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 12 C68 12 74 22 74 30 C74 38 68 48 46 48 Q40 30 46 12 Z"/><line x1="16" y1="15" x2="36" y2="15"/><line x1="16" y1="22.5" x2="36" y2="22.5"/><line x1="16" y1="30" x2="36" y2="30"/><line x1="16" y1="37.5" x2="36" y2="37.5"/><line x1="16" y1="45" x2="36" y2="45"/></svg>`,
+      "60": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 12 C68 12 74 22 74 30 C74 38 68 48 46 48 Q40 30 46 12 Z"/><line x1="36" y1="15" x2="15" y2="22"/><line x1="36" y1="22.5" x2="15" y2="29.5"/><line x1="36" y1="30" x2="15" y2="37"/><line x1="36" y1="37.5" x2="15" y2="44.5"/><line x1="36" y1="45" x2="15" y2="52"/></svg>`,
+      "61": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M44 12 C22 12 16 22 16 30 C16 38 22 48 44 48 Q50 30 44 12 Z"/><text x="31" y="36" font-size="18" font-family="Arial" font-weight="bold" fill="#111" stroke="none" text-anchor="middle">R</text><line x1="54" y1="18" x2="74" y2="25"/><line x1="54" y1="28" x2="74" y2="35"/><line x1="54" y1="38" x2="74" y2="45"/></svg>`,
+      "62": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 12 C20 12 14 22 14 30 C14 38 20 48 42 48 Q46 30 42 12 Z"/><line x1="52" y1="18" x2="76" y2="18"/><line x1="52" y1="30" x2="76" y2="30"/><line x1="52" y1="42" x2="76" y2="42"/><line x1="64" y1="10" x2="64" y2="50"/></svg>`,
+      "63": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M48 12 C70 12 76 22 76 30 C76 38 70 48 48 48 Q44 30 48 12 Z"/><line x1="38" y1="16" x2="14" y2="25"/><line x1="38" y1="28" x2="14" y2="37"/><line x1="38" y1="40" x2="14" y2="49"/><line x1="26" y1="10" x2="26" y2="52"/></svg>`,
+      "64": `<svg viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5"><circle cx="40" cy="30" r="16"/><text x="40" y="37" font-size="20" font-family="Arial" font-weight="bold" fill="#111" stroke="none" text-anchor="middle">P</text><path d="M20 17 A23 23 0 0 0 20 43" stroke-width="4" stroke-linecap="round"/><path d="M60 17 A23 23 0 0 1 60 43" stroke-width="4" stroke-linecap="round"/></svg>`,
+      "65": `<svg viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"><line x1="36" y1="10" x2="36" y2="38" stroke-width="3.5"/><circle cx="36" cy="40" r="4.5" fill="#111"/><line x1="38" y1="16" x2="50" y2="16"/><line x1="38" y1="23" x2="50" y2="23"/><line x1="38" y1="30" x2="50" y2="30"/><path d="M18 41 Q23 37 28 41 M44 41 Q49 37 54 41"/><path d="M16 49 Q23 44 30 49 T44 49 T58 49"/></svg>`,
+      "66": `<svg viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"><rect x="24" y="10" width="24" height="38" rx="2" fill="#111"/><rect x="28" y="14" width="16" height="12" fill="#fff" stroke="none"/><rect x="19" y="47" width="34" height="4" rx="2" fill="#111"/><path d="M48 24 C56 24 55 44 61 44 C66 44 65 18 59 12" stroke-linecap="round"/></svg>`,
+      "67": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><path d="M22 14 C16 28 16 32 22 46"/><line x1="20" y1="30" x2="72" y2="30"/><ellipse cx="47" cy="39" rx="13" ry="8"/><path d="M72 24 C69 30 69 30 72 36"/></svg>`,
+      "68": `<svg viewBox="0 0 95 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"><path d="M22 25 L48 25 L54 29 L78 21 L81 24 L56 44 L22 44 Z"/><path d="M22 28 L12 22 L10 31 L22 36"/><line x1="36" y1="25" x2="36" y2="16"/><line x1="29" y1="16" x2="43" y2="16"/><path d="M84 31 Q87 38 84 41 Q81 38 84 31 Z" fill="#111"/></svg>`,
+      "69": `<svg viewBox="0 0 70 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"><path d="M24 50 L24 22 L35 9 L46 22 L46 50 Z" fill="#fff"/><text x="35" y="39" font-size="20" font-family="Arial" font-weight="bold" fill="#111" stroke="none" text-anchor="middle">N</text></svg>`,
+      "70": `<svg viewBox="0 0 85 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="14" r="3" fill="#111"/><path d="M24 16 L43 44 L56 44"/><line x1="18" y1="50" x2="58" y2="50"/><path d="M51 35 Q62 35 63 23"/><polygon points="63,16 58,25 68,25" fill="#111" stroke="none"/></svg>`,
+      "71": `<svg viewBox="0 0 85 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="14" r="3" fill="#111"/><path d="M24 16 L43 44 L56 44"/><line x1="18" y1="50" x2="58" y2="50"/><path d="M64 16 Q63 29 52 33"/><polygon points="46,35 55,28 56,38" fill="#111" stroke="none"/></svg>`,
+      "72": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2"><circle cx="45" cy="13" r="6" fill="#fff"/><line x1="39" y1="13" x2="51" y2="13" stroke-width="3"/><path d="M35 22 L55 22 L66 40 L60 44 L53 31 L53 50 L37 50 L37 31 L30 44 L24 40 Z" fill="#111"/><line x1="25" y1="42" x2="17" y2="42" stroke-width="3" stroke-linecap="round"/><line x1="65" y1="42" x2="73" y2="42" stroke-width="3" stroke-linecap="round"/><path d="M29 54 Q20 51 15 44"/><polygon points="12,41 20,44 15,49" fill="#111" stroke="none"/><path d="M61 54 Q70 51 75 44"/><polygon points="78,41 70,44 75,49" fill="#111" stroke="none"/></svg>`,
+      "73": `<svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#111" stroke-width="2"><circle cx="45" cy="13" r="6" fill="#fff"/><line x1="39" y1="13" x2="51" y2="13" stroke-width="3"/><path d="M35 22 L55 22 L66 40 L60 44 L53 31 L53 50 L37 50 L37 31 L30 44 L24 40 Z" fill="#111"/><circle cx="25" cy="46" r="4" fill="#fff"/><circle cx="65" cy="46" r="4" fill="#fff"/><path d="M14 31 Q15 42 21 47"/><polygon points="24,49 17,46 21,41" fill="#111" stroke="none"/><path d="M76 31 Q75 42 69 47"/><polygon points="66,49 73,46 69,41" fill="#111" stroke="none"/></svg>`,
+      "74": `<svg viewBox="0 0 180 48" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="60" height="40" fill="#111" stroke="#333" stroke-width="1.5"/><text x="32" y="31" font-family="Arial" font-weight="bold" font-size="20" fill="#facc15" text-anchor="middle">S1</text><rect x="62" y="4" width="116" height="40" fill="#facc15" stroke="#333" stroke-width="1.5"/><text x="120" y="31" font-family="Arial" font-weight="bold" font-size="18" fill="#111" text-anchor="middle">APRON ↑</text></svg>`,
+      "75": `<svg viewBox="0 0 250 48" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="52" height="40" fill="#facc15" stroke="#333" stroke-width="1.5"/><text x="28" y="30" font-family="Arial" font-weight="bold" font-size="16" fill="#111" text-anchor="middle">← S1</text><rect x="54" y="4" width="48" height="40" fill="#111" stroke="#333" stroke-width="1.5"/><text x="78" y="30" font-family="Arial" font-weight="bold" font-size="18" fill="#facc15" text-anchor="middle">S4</text><rect x="102" y="4" width="94" height="40" fill="#facc15" stroke="#333" stroke-width="1.5"/><text x="149" y="30" font-family="Arial" font-weight="bold" font-size="15" fill="#111" text-anchor="middle">APRON ↑</text><rect x="196" y="4" width="52" height="40" fill="#facc15" stroke="#333" stroke-width="1.5"/><text x="222" y="30" font-family="Arial" font-weight="bold" font-size="16" fill="#111" text-anchor="middle">S1 →</text></svg>`,
+      "76": `<svg viewBox="0 0 96 60" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="60" fill="#94a3b8"/><rect x="12" y="8" width="46" height="44" fill="#111" stroke="#facc15" stroke-width="2.5"/><text x="35" y="40" font-family="Arial" font-weight="bold" font-size="28" fill="#ffffff" text-anchor="middle">16</text><line x1="72" y1="0" x2="72" y2="60" stroke="#111" stroke-width="3"/><line x1="78" y1="0" x2="78" y2="60" stroke="#fff" stroke-width="3"/><line x1="84" y1="0" x2="84" y2="60" stroke="#111" stroke-width="3"/></svg>`,
+      "77": `<svg viewBox="0 0 96 60" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="60" fill="#94a3b8"/><line x1="12" y1="6" x2="84" y2="54" stroke="#facc15" stroke-width="4" stroke-dasharray="10,4"/><polygon points="28,16 54,16 66,30 54,44 28,44" fill="#ffffff" stroke="#111" stroke-width="2"/><text x="45" y="38" font-family="Arial" font-weight="bold" font-size="22" fill="#111" text-anchor="middle">16</text></svg>`,
+      "78": `<svg viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="60" fill="#cbd5e1"/><polygon points="25,6 55,6 70,21 70,39 55,54 25,54 10,39 10,21" fill="#1e293b" stroke="#fff" stroke-width="3"/><path d="M18 19 L34 19 L42 10 L46 10 L41 19 L46 19 L48 15 L51 15 L49 20 L51 25 L48 25 L46 21 L41 21 L46 30 L42 30 L34 21 L18 21 Z" fill="#fff"/><line x1="54" y1="20" x2="66" y2="20" stroke="#fff" stroke-width="2" stroke-dasharray="3,2"/><path d="M62 39 L46 39 L38 30 L34 30 L39 39 L34 39 L32 35 L29 35 L31 40 L29 45 L32 45 L34 41 L39 41 L34 50 L38 50 L46 41 L62 41 Z" fill="#fff"/><line x1="14" y1="40" x2="26" y2="40" stroke="#fff" stroke-width="2" stroke-dasharray="3,2"/></svg>`,
+      "79": `<svg viewBox="0 0 180 60" xmlns="http://www.w3.org/2000/svg"><rect width="180" height="60" fill="#94a3b8"/><line x1="126" y1="0" x2="126" y2="60" stroke="#facc15" stroke-width="3"/><rect x="12" y="10" width="66" height="16" fill="#111" stroke="#fff" stroke-width="1.2"/><text x="45" y="22" font-family="Arial" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">A320, A321</text><rect x="86" y="15" width="80" height="6" fill="#fff" stroke="#111" stroke-width="1"/><rect x="12" y="34" width="66" height="16" fill="#111" stroke="#fff" stroke-width="1.2"/><text x="45" y="46" font-family="Arial" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">A320, F70</text><rect x="86" y="39" width="80" height="6" fill="#fff" stroke="#111" stroke-width="1"/></svg>`,
+      "80": `<svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="hatch80" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="10" stroke="#f8fafc" stroke-width="2.5"/></pattern></defs><rect width="120" height="60" fill="#94a3b8"/><rect x="8" y="6" width="104" height="48" fill="url(#hatch80)" stroke="#f8fafc" stroke-width="2.5"/></svg>`
+    };
+
+    // =========================================================================
+    // 3. PARSE RAW TEXT -> MẢNG OBJECT (BẰNG REGEX/SPLIT)
+    // =========================================================================
+    function parseQuestions(text) {
+      const blocks = text.trim().split(/(?=^Câu\s+\d+:)/gm).filter(b => b.trim().length > 0);
+      const list = [];
+
+      for (const block of blocks) {
+        const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) continue;
+
+        const qMatch = lines[0].match(/^Câu\s+(\d+):\s*(.+)$/);
+        if (!qMatch) continue;
+
+        const num = parseInt(qMatch[1], 10);
+        let qText = qMatch[2];
+        let imgKey = null;
+
+        const imgMatch = qText.match(/\[IMG:(\d+)\]/);
+        if (imgMatch) {
+          imgKey = imgMatch[1];
+          qText = qText.replace(imgMatch[0], "").trim();
+        }
+
+        const options = [];
+        let correctIndex = -1;
+
+        for (let i = 1; i < lines.length; i++) {
+          const oMatch = lines[i].match(/^(\*)?([a-eA-E])\.\s*(.+)$/);
+          if (oMatch) {
+            const isCorrect = Boolean(oMatch[1]);
+            const letter = oMatch[2].toUpperCase();
+            const oText = oMatch[3].trim();
+            if (isCorrect) correctIndex = options.length;
+            options.push({ letter, text: oText });
+          } else if (options.length > 0) {
+            options[options.length - 1].text += " " + lines[i];
+          }
+        }
+
+        if (options.length >= 2) {
+          list.push({ num, qText, imgKey, options, correctIndex, defaultCorrectIndex: correctIndex });
+        }
+      }
+      return list;
+    }
+
+    const ALL_QUESTIONS = parseQuestions(rawData);
+    const CUSTOM_KEY_STORAGE = `custom_answer_key_${KEY_VERSION}`;
+    const STORAGE_KEY_PREFIX = `best_score_${KEY_VERSION}_`;
+
+    function loadSavedAnswerKeys() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CUSTOM_KEY_STORAGE) || "null");
+        if (saved && typeof saved === "object") {
+          let count = 0;
+          ALL_QUESTIONS.forEach((q) => {
+            if (Object.prototype.hasOwnProperty.call(saved, q.num)) {
+              const idx = saved[q.num];
+              if (Number.isInteger(idx) && idx >= 0 && idx < q.options.length) {
+                q.correctIndex = idx;
+                count++;
+              }
+            }
+          });
+          updateCustomKeyStatus(count);
+          return;
+        }
+      } catch (e) {}
+      updateCustomKeyStatus(0);
+    }
+
+    function saveCustomAnswerKeys() {
+      const overrides = {};
+      let count = 0;
+      ALL_QUESTIONS.forEach((q) => {
+        if (q.correctIndex !== q.defaultCorrectIndex) {
+          overrides[q.num] = q.correctIndex;
+          count++;
+        }
+      });
+      if (count > 0) {
+        localStorage.setItem(CUSTOM_KEY_STORAGE, JSON.stringify(overrides));
+      } else {
+        localStorage.removeItem(CUSTOM_KEY_STORAGE);
+      }
+      updateCustomKeyStatus(count);
+    }
+
+    function updateCustomKeyStatus(overrideCount) {
+      const el = document.getElementById("custom-key-status");
+      if (!el) return;
+      el.textContent = overrideCount > 0
+        ? `Đang dùng ${overrideCount} đáp án tùy chỉnh (đã lưu trên máy)`
+        : "Đang dùng đáp án gốc trong file HTML";
+    }
+
+    function serializeRawData() {
+      return ALL_QUESTIONS.map((q) => {
+        const imgTag = q.imgKey ? ` [IMG:${q.imgKey}]` : "";
+        const lines = [`Câu ${q.num}: ${q.qText}${imgTag}`];
+        q.options.forEach((opt, idx) => {
+          const star = idx === q.correctIndex ? "*" : "";
+          lines.push(`${star}${opt.letter.toLowerCase()}. ${opt.text}`);
+        });
+        return lines.join("\n");
+      }).join("\n");
+    }
+
+    function formatKeyString() {
+      return ALL_QUESTIONS.map(q => {
+        const letter = q.options[q.correctIndex]?.letter || "?";
+        return `${q.num}${letter}`;
+      }).join(" ");
+    }
+
+    // =========================================================================
+    // 4. TIỆN ÍCH CHUNG (ESCAPE, KHÔNG DẤU, HIGHLIGHT, CĂN CHỈNH HEADER)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeVN(str) {
+      return String(str)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase();
+    }
+
+    function highlightText(original, keyword) {
+      if (!keyword) return escapeHtml(original);
+      const normKey = normalizeVN(keyword.trim());
+      if (!normKey) return escapeHtml(original);
+
+      const normChars = [];
+      const origIndices = [];
+      for (let i = 0; i < original.length; i++) {
+        const ch = normalizeVN(original[i]);
+        for (let k = 0; k < ch.length; k++) {
+          normChars.push(ch[k]);
+          origIndices.push(i);
+        }
+      }
+      const normStr = normChars.join("");
+
+      const ranges = [];
+      let pos = 0;
+      while ((pos = normStr.indexOf(normKey, pos)) !== -1) {
+        const startOrig = origIndices[pos];
+        const endOrig = origIndices[pos + normKey.length - 1] + 1;
+        if (ranges.length && startOrig <= ranges[ranges.length - 1][1]) {
+          ranges[ranges.length - 1][1] = Math.max(ranges[ranges.length - 1][1], endOrig);
+        } else {
+          ranges.push([startOrig, endOrig]);
+        }
+        pos += normKey.length;
+      }
+
+      if (!ranges.length) return escapeHtml(original);
+
+      let html = "";
+      let cursor = 0;
+      for (const [s, e] of ranges) {
+        html += escapeHtml(original.slice(cursor, s));
+        html += `<mark class="hl">${escapeHtml(original.slice(s, e))}</mark>`;
+        cursor = e;
+      }
+      html += escapeHtml(original.slice(cursor));
+      return html;
+    }
+
+    function fitHeaderLines() {
+      const l1 = document.getElementById("header-line1");
+      const l2 = document.getElementById("header-line2");
+      if (!l1 || !l2) return;
+
+      l2.style.letterSpacing = "0px";
+      l2.style.fontSize = "";
+      const w1 = l1.getBoundingClientRect().width;
+      const w2 = l2.getBoundingClientRect().width;
+      const chars = l2.textContent.trim().length;
+
+      if (chars > 1 && w1 > w2) {
+        const extra = (w1 - w2) / (chars - 1);
+        l2.style.letterSpacing = extra.toFixed(2) + "px";
+      } else if (w2 > w1) {
+        const currentFs = parseFloat(window.getComputedStyle(l2).fontSize);
+        l2.style.fontSize = Math.max(10, currentFs * (w1 / w2)).toFixed(2) + "px";
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(okMsg))
+          .catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(okMsg);
+      } catch (e) {
+        showToast("Không copy tự động được.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 5. STATE & LOGIC THI THỬ (GIỮ THỨ TỰ CÂU HỎI TĂNG DẦN)
+    // =========================================================================
+    let examQuestions = [];
+    let userAnswers = {};
+    let isSubmitted = false;
+    let isReviewRendered = false;
+    let isEditKeyMode = false;
+    let onlyCheckFilter = false;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let lastScoreText = "";
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerSeconds = 0;
+      updateTimerDisplays();
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplays();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplays() {
+      const f = formatTime(timerSeconds);
+      document.getElementById("timer-display").textContent = f;
+      document.getElementById("timer-display-bottom").textContent = f;
+    }
+
+    function getExamMode() {
+      return document.getElementById("exam-mode").value;
+    }
+
+    function getStorageKey(mode) {
+      return STORAGE_KEY_PREFIX + mode;
+    }
+
+    function loadBestScore() {
+      const mode = getExamMode();
+      const saved = localStorage.getItem(getStorageKey(mode));
+      document.getElementById("best-score").textContent = saved ? saved : "--";
+    }
+
+    function updateProgress() {
+      const total = examQuestions.length;
+      const done = examQuestions.filter(q => userAnswers[q.num] !== undefined).length;
+      const text = `Đã chọn: ${done}/${total}`;
+      document.getElementById("progress-badge").textContent = text;
+      document.getElementById("progress-badge-bottom").textContent = text;
+    }
+
+    function buildExamSet(mode) {
+      // KHÔNG ĐẢO THỨ TỰ CÂU HỎI: luôn giữ thứ tự tăng dần gốc
+      if (mode === "part1") return ALL_QUESTIONS.slice(0, 40);
+      if (mode === "part2") return ALL_QUESTIONS.slice(40, 80);
+      if (mode === "all80") return [...ALL_QUESTIONS];
+      const pool = [...ALL_QUESTIONS];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 40).sort((a, b) => a.num - b.num);
+    }
+
+    function renderExam() {
+      const container = document.getElementById("exam-container");
+      const frag = document.createDocumentFragment();
+
+      examQuestions.forEach((q) => {
+        const row = document.createElement("div");
+        row.className = "q-row";
+        row.dataset.qnum = String(q.num);
+
+        const title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = `Câu ${q.num}: ${q.qText}`;
+        row.appendChild(title);
+
+        if (q.imgKey && svgMap[q.imgKey]) {
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "q-img-wrap";
+          imgWrap.innerHTML = svgMap[q.imgKey];
+          row.appendChild(imgWrap);
+        }
+
+        const optWrap = document.createElement("div");
+        optWrap.className = "flex flex-col gap-0.5";
+
+        q.options.forEach((opt, idx) => {
+          const label = document.createElement("label");
+          label.className = "opt-label";
+          label.dataset.optIdx = String(idx);
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q_${q.num}`;
+          radio.value = String(idx);
+          radio.checked = userAnswers[q.num] === idx;
+          radio.disabled = isSubmitted;
+          radio.addEventListener("change", () => {
+            if (isSubmitted) return;
+            userAnswers[q.num] = idx;
+            updateProgress();
+          });
+
+          const textSpan = document.createElement("span");
+          textSpan.innerHTML = `<b>${opt.letter}.</b> ${escapeHtml(opt.text)}`;
+
+          const markSpan = document.createElement("span");
+          markSpan.className = "ml-auto font-bold pl-1 opt-mark";
+
+          label.appendChild(radio);
+          label.appendChild(textSpan);
+          label.appendChild(markSpan);
+          optWrap.appendChild(label);
+        });
+
+        row.appendChild(optWrap);
+        frag.appendChild(row);
+      });
+
+      container.innerHTML = "";
+      container.appendChild(frag);
+      updateProgress();
+    }
+
+    function resetExam() {
+      const mode = getExamMode();
+      examQuestions = buildExamSet(mode);
+      userAnswers = {};
+      isSubmitted = false;
+      lastScoreText = "";
+
+      const resEl = document.getElementById("exam-result");
+      resEl.classList.add("hidden");
+      resEl.innerHTML = "";
+
+      loadBestScore();
+      renderExam();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function submitExam() {
+      if (isSubmitted) {
+        showToast("Bài đã nộp! Bấm 'Làm Lại' để thi lượt mới.");
+        return;
+      }
+      isSubmitted = true;
+      stopTimer();
+
+      let correctCount = 0;
+      const wrongList = [];
+      const total = examQuestions.length;
+
+      examQuestions.forEach((q) => {
+        const chosen = userAnswers[q.num];
+        const row = document.querySelector(`#exam-container .q-row[data-qnum="${q.num}"]`);
+        const isRight = chosen === q.correctIndex;
+        if (isRight) {
+          correctCount++;
+        } else {
+          wrongList.push(q.num);
+        }
+
+        if (row) {
+          const labels = row.querySelectorAll(".opt-label");
+          labels.forEach((lbl, idx) => {
+            lbl.classList.add("opt-locked");
+            const input = lbl.querySelector("input");
+            if (input) input.disabled = true;
+            const mark = lbl.querySelector(".opt-mark");
+
+            if (idx === q.correctIndex) {
+              lbl.classList.add("opt-correct");
+              if (mark) mark.textContent = "✔️";
+            } else if (idx === chosen && chosen !== q.correctIndex) {
+              lbl.classList.add("opt-wrong");
+              if (mark) mark.textContent = "✖️";
+            } else {
+              lbl.classList.add("opt-dim");
+            }
+          });
+        }
+      });
+
+      const pct = Math.round((correctCount / total) * 100);
+      const timeStr = formatTime(timerSeconds);
+      const modeLabel = document.getElementById("exam-mode").selectedOptions[0].text;
+      const scoreRecord = `${correctCount}/${total} (${pct}%)`;
+
+      const mode = getExamMode();
+      const prevRaw = localStorage.getItem(getStorageKey(mode));
+      let prevBest = -1;
+      if (prevRaw) {
+        const m = prevRaw.match(/^(\d+)\//);
+        if (m) prevBest = parseInt(m[1], 10);
+      }
+      if (correctCount > prevBest) {
+        localStorage.setItem(getStorageKey(mode), scoreRecord);
+        loadBestScore();
+      }
+
+      const passed = pct >= 80;
+      const resEl = document.getElementById("exam-result");
+      resEl.className = passed
+        ? "my-1 p-1.5 rounded border border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold text-center"
+        : "my-1 p-1.5 rounded border border-red-500 bg-red-50 text-red-900 text-xs sm:text-sm font-bold text-center";
+      resEl.innerHTML =
+        `KẾT QUẢ: ${correctCount}/${total} câu đúng (${pct}%) | Thời gian: ${timeStr} | ` +
+        (wrongList.length ? `Sai/Bỏ sót (${wrongList.length}): Câu ${wrongList.join(", ")}` : "Hoàn hảo! Không sai câu nào!");
+      resEl.classList.remove("hidden");
+
+      lastScoreText =
+        `Kết quả ôn tập Nghiệp vụ điều khiển xe ô tô thông thường – 2026\n` +
+        `Chế độ: ${modeLabel}\n` +
+        `Điểm: ${correctCount}/${total} (${pct}%)\n` +
+        `Thời gian: ${timeStr}\n` +
+        (wrongList.length ? `Câu sai/bỏ sót: ${wrongList.join(", ")}` : `Đúng tất cả các câu!`);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function shareResult() {
+      const done = examQuestions.filter(q => userAnswers[q.num] !== undefined).length;
+      const textToCopy = lastScoreText ||
+        `Đang làm bài Nghiệp vụ điều khiển xe ô tô thông thường – 2026 (${done}/${examQuestions.length} câu đã chọn, thời gian ${formatTime(timerSeconds)}).`;
+      copyText(textToCopy, "Đã copy kết quả vào Clipboard!");
+    }
+
+    // =========================================================================
+    // 6. LOGIC ÔN TẬP (FULL) + SEARCH REALTIME + CHỈNH ĐÁP ÁN + XUẤT HTML
+    // =========================================================================
+    function renderReview(keyword = "") {
+      const container = document.getElementById("review-container");
+      container.classList.toggle("edit-mode", isEditKeyMode);
+      const kwNorm = normalizeVN(keyword.trim());
+
+      const filtered = ALL_QUESTIONS.filter((q) => {
+        if (onlyCheckFilter && !CHECK_SET.has(q.num)) return false;
+        if (!kwNorm) return true;
+        const haystack = `Câu ${q.num}: ${q.qText} ` + q.options.map(o => `${o.letter}. ${o.text}`).join(" ");
+        return normalizeVN(haystack).includes(kwNorm);
+      });
+
+      document.getElementById("review-count").textContent = `${filtered.length}/${ALL_QUESTIONS.length} câu`;
+
+      const frag = document.createDocumentFragment();
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "p-3 text-center text-xs text-slate-500 font-semibold";
+        empty.textContent = "Không tìm thấy câu hỏi nào khớp với điều kiện lọc.";
+        frag.appendChild(empty);
+      } else {
+        filtered.forEach((q) => {
+          const row = document.createElement("div");
+          const needsCheck = CHECK_SET.has(q.num);
+          row.className = needsCheck ? "q-row needs-check" : "q-row";
+
+          const title = document.createElement("div");
+          title.className = "q-title";
+          title.innerHTML = highlightText(`Câu ${q.num}: ${q.qText}`, keyword) +
+            (needsCheck ? `<span class="chk-badge">Đối chiếu PDF</span>` : "");
+          row.appendChild(title);
+
+          if (q.imgKey && svgMap[q.imgKey]) {
+            const imgWrap = document.createElement("div");
+            imgWrap.className = "q-img-wrap";
+            imgWrap.innerHTML = svgMap[q.imgKey];
+            row.appendChild(imgWrap);
+          }
+
+          const optWrap = document.createElement("div");
+          optWrap.className = "flex flex-col gap-0.5";
+
+          q.options.forEach((opt, idx) => {
+            const isCorrect = idx === q.correctIndex;
+            const line = document.createElement("div");
+            line.className = isCorrect
+              ? "opt-label opt-locked opt-correct"
+              : "opt-label opt-locked opt-dim";
+
+            const textSpan = document.createElement("span");
+            textSpan.innerHTML = `<b>${opt.letter}.</b> ${highlightText(opt.text, keyword)}`;
+            line.appendChild(textSpan);
+
+            if (isCorrect) {
+              const mark = document.createElement("span");
+              mark.className = "ml-auto font-bold pl-1";
+              mark.textContent = "✔️";
+              line.appendChild(mark);
+            }
+
+            line.addEventListener("click", () => {
+              if (!isEditKeyMode) return;
+              if (q.correctIndex === idx) return;
+              q.correctIndex = idx;
+              saveCustomAnswerKeys();
+              renderReview(document.getElementById("review-search").value);
+              showToast(`Đã đặt đáp án Câu ${q.num} = ${opt.letter}`);
+            });
+
+            optWrap.appendChild(line);
+          });
+
+          row.appendChild(optWrap);
+          frag.appendChild(row);
+        });
+      }
+
+      container.innerHTML = "";
+      container.appendChild(frag);
+      isReviewRendered = true;
+    }
+
+    function applyBulkAnswerString(inputStr) {
+      const raw = inputStr.trim();
+      if (!raw) {
+        showToast("Hãy dán chuỗi đáp án trước (VD: 1a 2a 3b...).");
+        return;
+      }
+
+      let updated = 0;
+      let skipped = 0;
+      const byNum = new Map(ALL_QUESTIONS.map(q => [q.num, q]));
+
+      if (/\d/.test(raw)) {
+        const re = /(?:c[âa]u\s*)?(\d{1,3})\s*[:.\-\s)]*\s*([a-eA-E])(?![a-zA-ZÀ-ỹ])/gi;
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+          const qNum = parseInt(m[1], 10);
+          const letter = m[2].toUpperCase();
+          const q = byNum.get(qNum);
+          if (!q) { skipped++; continue; }
+          const idx = q.options.findIndex(o => o.letter === letter);
+          if (idx === -1) { skipped++; continue; }
+          q.correctIndex = idx;
+          updated++;
+        }
+      } else {
+        const letters = raw.toUpperCase().replace(/[^A-E]/g, "");
+        if (letters.length === ALL_QUESTIONS.length) {
+          for (let i = 0; i < ALL_QUESTIONS.length; i++) {
+            const q = ALL_QUESTIONS[i];
+            const idx = q.options.findIndex(o => o.letter === letters[i]);
+            if (idx === -1) { skipped++; continue; }
+            q.correctIndex = idx;
+            updated++;
+          }
+        } else {
+          showToast(`Chuỗi không số có ${letters.length} ký tự (cần đúng ${ALL_QUESTIONS.length}) hoặc dùng dạng 1a 2b...`);
+          return;
+        }
+      }
+
+      if (updated === 0) {
+        showToast("Không nhận diện được đáp án hợp lệ (VD: 1a 2a 3b 4d).");
+        return;
+      }
+
+      saveCustomAnswerKeys();
+      renderReview(document.getElementById("review-search").value);
+      showToast(`Đã cập nhật ${updated} câu` + (skipped ? ` (bỏ qua ${skipped} mục không khớp)` : "!"));
+    }
+
+    function exportUpdatedHtml() {
+      const clone = document.documentElement.cloneNode(true);
+
+      // Clean runtime DOM before export
+      ["exam-container", "review-container", "exam-result"].forEach(id => {
+        const node = clone.querySelector("#" + id);
+        if (node) node.innerHTML = "";
+      });
+      const res = clone.querySelector("#exam-result");
+      if (res) res.className = "hidden my-1 p-1.5 rounded border text-xs sm:text-sm font-bold text-center";
+
+      const pExam = clone.querySelector("#panel-exam");
+      const pReview = clone.querySelector("#panel-review");
+      if (pExam) pExam.classList.remove("hidden");
+      if (pReview) pReview.classList.add("hidden");
+
+      const tExam = clone.querySelector("#tab-exam");
+      const tReview = clone.querySelector("#tab-review");
+      if (tExam) tExam.classList.add("tab-active");
+      if (tReview) tReview.classList.remove("tab-active");
+
+      const editPanel = clone.querySelector("#edit-key-panel");
+      if (editPanel) editPanel.classList.add("hidden");
+      const searchIn = clone.querySelector("#review-search");
+      if (searchIn) searchIn.setAttribute("value", "");
+      const bulkIn = clone.querySelector("#bulk-key-input");
+      if (bulkIn) bulkIn.setAttribute("value", "");
+
+      // Bump KEY_VERSION & inject updated rawData into main script
+      const newVersion = "oto2026_" + Date.now();
+      const safeRaw = serializeRawData().replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
+      const scripts = clone.querySelectorAll("script");
+      scripts.forEach((sc) => {
+        if (sc.textContent && sc.textContent.includes("/*RAWDATA_START*/")) {
+          sc.textContent = sc.textContent
+            .replace(/const KEY_VERSION = "[^"]*";/, () => `const KEY_VERSION = "${newVersion}";`)
+            .replace(/\/\*RAWDATA_START\*\/`[\s\S]*?`\/\*RAWDATA_END\*\//, () => `/*RAWDATA_START*/\`\n${safeRaw}\n\`/*RAWDATA_END*/`);
+        }
+      });
+
+      const htmlOut = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([htmlOut], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "on-tap-oto-2026-chuan.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Đã tải file on-tap-oto-2026-chuan.html!");
+    }
+
+    // =========================================================================
+    // 7. CHUYỂN TAB & SỰ KIỆN
+    // =========================================================================
+    const tabExam = document.getElementById("tab-exam");
+    const tabReview = document.getElementById("tab-review");
+    const panelExam = document.getElementById("panel-exam");
+    const panelReview = document.getElementById("panel-review");
+
+    function switchTab(target) {
+      if (target === "exam") {
+        tabExam.classList.add("tab-active");
+        tabReview.classList.remove("tab-active");
+        panelExam.classList.remove("hidden");
+        panelReview.classList.add("hidden");
+      } else {
+        tabReview.classList.add("tab-active");
+        tabExam.classList.remove("tab-active");
+        panelReview.classList.remove("hidden");
+        panelExam.classList.add("hidden");
+
+        // Fix blank tab bug
+        const reviewContainer = document.getElementById("review-container");
+        if (!isReviewRendered || reviewContainer.children.length === 0) {
+          renderReview(document.getElementById("review-search").value);
+        }
+      }
+    }
+
+    tabExam.addEventListener("click", () => switchTab("exam"));
+    tabReview.addEventListener("click", () => switchTab("review"));
+
+    document.getElementById("exam-mode").addEventListener("change", resetExam);
+
+    document.querySelectorAll('[data-action="submit"]').forEach(btn => btn.addEventListener("click", submitExam));
+    document.querySelectorAll('[data-action="reset"]').forEach(btn => btn.addEventListener("click", resetExam));
+    document.querySelectorAll('[data-action="share"]').forEach(btn => btn.addEventListener("click", shareResult));
+
+    const searchInput = document.getElementById("review-search");
+    const clearBtn = document.getElementById("clear-search");
+    searchInput.addEventListener("input", () => {
+      const val = searchInput.value;
+      clearBtn.classList.toggle("hidden", val.length === 0);
+      renderReview(val);
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.classList.add("hidden");
+      renderReview("");
+      searchInput.focus();
+    });
+
+    const filterCheckBtn = document.getElementById("filter-check-btn");
+    filterCheckBtn.addEventListener("click", () => {
+      onlyCheckFilter = !onlyCheckFilter;
+      filterCheckBtn.classList.toggle("bg-amber-500", onlyCheckFilter);
+      filterCheckBtn.classList.toggle("text-white", onlyCheckFilter);
+      filterCheckBtn.classList.toggle("bg-amber-100", !onlyCheckFilter);
+      filterCheckBtn.classList.toggle("text-amber-900", !onlyCheckFilter);
+      renderReview(searchInput.value);
+    });
+
+    const toggleEditBtn = document.getElementById("toggle-edit-key");
+    const editKeyPanel = document.getElementById("edit-key-panel");
+    toggleEditBtn.addEventListener("click", () => {
+      isEditKeyMode = !isEditKeyMode;
+      editKeyPanel.classList.toggle("hidden", !isEditKeyMode);
+      toggleEditBtn.textContent = isEditKeyMode ? "Đóng chỉnh" : "Chỉnh đáp án";
+      renderReview(searchInput.value);
+    });
+
+    document.getElementById("apply-bulk-key").addEventListener("click", () => {
+      applyBulkAnswerString(document.getElementById("bulk-key-input").value);
+    });
+    document.getElementById("copy-key-btn").addEventListener("click", () => {
+      copyText(formatKeyString(), "Đã copy chuỗi 80 đáp án!");
+    });
+    document.getElementById("export-html-btn").addEventListener("click", exportUpdatedHtml);
+    document.getElementById("reset-key-btn").addEventListener("click", () => {
+      ALL_QUESTIONS.forEach(q => { q.correctIndex = q.defaultCorrectIndex; });
+      localStorage.removeItem(CUSTOM_KEY_STORAGE);
+      updateCustomKeyStatus(0);
+      renderReview(searchInput.value);
+      showToast("Đã khôi phục về đáp án mặc định của file HTML.");
+    });
+
+    window.addEventListener("resize", fitHeaderLines);
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedAnswerKeys();
+      fitHeaderLines();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitHeaderLines);
+      }
+      resetExam();
+    });
+  </script>
+</body>
+</html>
