@@ -1,474 +1,320 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz App - Cảng HKQT Cần Thơ</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .active-tab {
-            background-color: #dc2626 !important; /* Đỏ */
-            font-weight: bold;
-            box-shadow: 0 0 15px 3px rgba(255, 255, 255, 0.95); /* Hào quang trắng */
-            color: white;
-            z-index: 10;
-            transform: scale(1.01);
-        }
-        .highlight { background-color: yellow; color: black; }
-        /* Ép nén siêu tối đa chiều dọc */
-        .compact-q { padding: 4px 2px; margin-bottom: 2px; border-bottom: 1px solid #e5e7eb; }
-        .compact-opt { padding: 1px 2px; margin: 0; line-height: 1.1; display: flex; align-items: flex-start; gap: 4px; cursor: pointer; }
-        .compact-opt input { margin-top: 2px; flex-shrink: 0; cursor: pointer; }
-        .q-title { font-weight: bold; margin-bottom: 2px; line-height: 1.1; }
-    </style>
-</head>
-<body class="bg-gray-50 text-gray-900 font-sans antialiased text-sm">
-
-<!-- Header (Full-width) -->
-<div class="bg-blue-900 text-white py-1 px-2 shadow-md relative z-40">
-    <div class="max-w-5xl mx-auto flex flex-col justify-center">
-        <div class="text-[0.65rem] md:text-xs uppercase text-left tracking-tight">TỔNG CÔNG TY CẢNG HÀNG KHÔNG VIỆT NAM - CTCP</div>
-        <div class="text-xs md:text-[0.85rem] font-bold uppercase tracking-[0.06em] md:tracking-[0.14em] text-left leading-tight">CẢNG HÀNG KHÔNG QUỐC TẾ CẦN THƠ</div>
-        <div class="text-[0.7rem] md:text-sm text-left leading-tight mt-[1px]">Huấn luyện Đào tạo Cảng HKQT Cần Thơ</div>
-    </div>
-</div>
-
-<!-- Container Desktop giới hạn độ rộng -->
-<div class="max-w-5xl mx-auto px-1 relative">
-    
-    <!-- Tiêu đề chính -->
-    <h1 class="text-[15px] md:text-lg font-bold text-center my-1 text-blue-900 uppercase">Khẩn Nguy Sân Bay - Mức Độ Trung Cấp</h1>
-    
-    <!-- Hệ thống Tab (Sticky) -->
-    <div class="flex gap-1 bg-gray-300 p-1 rounded sticky top-0 z-30 shadow-sm border-b border-gray-400">
-        <button id="tab-test" class="flex-1 py-1 text-center bg-gray-200 rounded transition-all active-tab text-xs md:text-sm" onclick="switchTab('test')">Thi Thử (40)</button>
-        <button id="tab-review" class="flex-1 py-1 text-center bg-gray-200 rounded transition-all text-xs md:text-sm" onclick="switchTab('review')">Ôn Tập (Full)</button>
-    </div>
-
-    <!-- TAB 1: THI THỬ -->
-    <div id="content-test" class="mt-1">
-        <!-- Khu vực Timer và Nút bấm (Sticky) -->
-        <div class="sticky top-[34px] bg-white z-20 border-b pb-1 mb-1 shadow-sm flex justify-between items-center px-1">
-            <div class="font-bold text-red-600 text-lg md:text-xl tracking-widest drop-shadow-sm" id="timer">40:00</div>
-            <div class="flex gap-1">
-                <button id="btn-submit" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-[2px] rounded font-bold text-xs md:text-sm shadow" onclick="submitTest()">Nộp Bài</button>
-                <button id="btn-retry" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-[2px] rounded font-bold text-xs md:text-sm shadow hidden" onclick="startTest()">Làm Lại</button>
-            </div>
-        </div>
-        
-        <div id="test-score" class="hidden text-center font-bold text-base md:text-lg bg-blue-100 text-blue-800 rounded py-1 mb-1"></div>
-        <div id="test-container" class="flex flex-col gap-0 pb-10"></div>
-        
-        <!-- Nút Nộp bài / Làm lại (Dưới cùng) -->
-        <div class="flex gap-1 justify-center my-2 pb-4">
-            <button id="btn-submit-bottom" class="bg-blue-600 text-white px-8 py-2 rounded font-bold shadow-md" onclick="submitTest()">Nộp Bài</button>
-            <button id="btn-retry-bottom" class="bg-yellow-500 text-white px-8 py-2 rounded font-bold shadow-md hidden" onclick="startTest()">Làm Lại</button>
-        </div>
-    </div>
-
-    <!-- TAB 2: ÔN TẬP -->
-    <div id="content-review" class="mt-1 hidden pb-10">
-        <!-- Thanh Tìm kiếm (Sticky) -->
-        <div class="sticky top-[34px] bg-gray-100 z-20 p-1 border-b shadow-sm mb-1">
-            <input type="text" id="search-box" class="w-full border border-gray-400 p-[4px] rounded text-sm leading-none focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" placeholder="🔍 Tìm kiếm câu hỏi hoặc đáp án..." onkeyup="handleSearch()">
-        </div>
-        <div id="review-container" class="flex flex-col gap-0"></div>
-    </div>
-    
-</div>
-
-<script>
-// ==========================================
-// 1. DỮ LIỆU RAW TEXT (Template String)
-// ==========================================
-const rawText = `Câu 1: Một tàu bay bị gãy càng, nằm bất động trên đường cất hạ cánh nhưng không còn nguy cơ cháy và toàn bộ người trên tàu đã được sơ tán. Tài liệu tác nghiệp nào phải được ưu tiên kích hoạt để giải phóng đường cất hạ cánh?
-ĐÁP ÁN ĐÚNG: Phương án di dời tàu bay mất khả năng di chuyển
-Câu 2: Khi xây dựng phương án xử lý hành vi can thiệp bất hợp pháp tại cảng, tài liệu nào đóng vai trò căn cứ trực tiếp nhất?
-ĐÁP ÁN ĐÚNG: Kế hoạch khẩn nguy can thiệp bất hợp pháp của A08
-Câu 3: Cảng đã có đủ lực lượng nội bộ nhưng vẫn ký quy chế phối hợp với Công an, Quân đội, bệnh viện và lực lượng kiểm soát an ninh hàng không. Lý do phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Đảm bảo tính chủ động và tận dụng tối đa nguồn lực hiệp đồng khi tình huống vượt khả năng nội bộ
-Câu 4: Một tàu bay gặp nạn cách điểm quy chiếu sân bay 7,6 km. Nhận định nào chính xác nhất về vùng trách nhiệm tìm kiếm, cứu nạn của Cảng?
-ĐÁP ÁN ĐÚNG: Thuộc trong vùng trách nhiệm tìm kiếm, cứu nạn của cảng
-Câu 5: Một tàu bay rơi tại vị trí cách điểm quy chiếu sân bay 8,4 km. Phân loại nào phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Tai nạn ngoài vùng trách nhiệm tìm kiếm, cứu nạn của cảng
-Câu 6: Tổ bay thông báo nghi ngờ có bất thường hệ thống càng, nhưng hệ thống dự phòng vẫn hoạt động và tổ bay chưa gặp khó khăn khi hạ cánh. Cấp độ phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Khẩn nguy tại chỗ
-Câu 7: Tàu bay tiếp cận hạ cánh, phát tín hiệu khẩn nguy do hỏng hệ thống thủy lực và tổ bay yêu cầu trợ giúp mặt đất. Phân loại nào chính xác nhất?
-ĐÁP ÁN ĐÚNG: Khẩn nguy hoàn toàn
-Câu 8: Điểm khác biệt quan trọng nhất giữa “khẩn nguy tại chỗ” và “khẩn nguy hoàn toàn” là gì?
-ĐÁP ÁN ĐÚNG: Khẩn nguy hoàn toàn phản ánh nguy cơ nghiêm trọng hơn, mức sẵn sàng cao hơn và có yêu cầu trợ giúp mặt đất
-Câu 9: Một người cố ý cung cấp thông tin giả về bom trên tàu bay, khiến chuyến bay phải hủy cất cánh và đe dọa an toàn hành khách. Hành vi này thuộc nhóm nào?
-ĐÁP ÁN ĐÚNG: Can thiệp bất hợp pháp cấp độ 1
-Câu 10: Một đối tượng dùng vũ lực vượt hàng rào để xâm nhập trạm thiết bị dẫn đường, nhưng chưa chiếm đoạt tàu bay. Phân loại nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Cấp độ 1 vì xâm nhập bằng vũ lực vào công trình hàng không dân dụng
-Câu 11: Hai tình huống xảy ra đồng thời: đối tượng A đưa vật phẩm nguy hiểm vào khu vực hạn chế nhằm phạm tội; đối tượng B cưỡng đoạt tàu bay. Phân loại đúng là gì?
-ĐÁP ÁN ĐÚNG: A cấp độ 1, B cấp độ 2
-Câu 12: Hành vi nào dưới đây thuộc cấp độ 2? (a. Cố ý vi phạm quy định khai thác cảng, b. Cung cấp thông tin sai uy hiếp an toàn, c. Bắt giữ con tin trong tàu bay, d. Xâm nhập bằng vũ lực vào công trình hàng không)
-ĐÁP ÁN ĐÚNG: Bắt giữ con tin trong tàu bay / Cấp độ 2
-Câu 13: Một tàu bay bị điều khiển có chủ ý lao vào công trình hàng không nhằm gây thiệt hại nghiêm trọng cho người và tài sản. Cách phân loại phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Can thiệp bất hợp pháp cấp độ 2
-Câu 14: Một sự kiện xảy ra trong quá trình khai thác tàu bay, uy hiếp an toàn nhưng không có người chết, bị thương nặng, hư hỏng kết cấu nghiêm trọng hoặc mất tích tàu bay. Phân loại phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Sự cố tàu bay
-Câu 15: Khi xác định khung thời gian pháp lý của tai nạn tàu bay, mốc bắt đầu và kết thúc nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Từ khi bất kỳ người nào lên tàu bay với ý định thực hiện chuyến bay đến khi tất cả mọi người đã rời tàu bay
-Câu 16: Một tàu bay mất liên lạc và không thể tiếp cận được sau khi hết nhiên liệu dự kiến. Không có bằng chứng trực tiếp về thương vong hoặc hư hỏng. Yếu tố nào đủ để xem xét là tai nạn tàu bay?
-ĐÁP ÁN ĐÚNG: Tàu bay bị mất tích hoặc hoàn toàn không thể tiếp cận
-Câu 17: Xe kéo tàu bay va vào xe phục vụ trên sân đỗ, làm gián đoạn khai thác nhưng không tác động đến kết cấu tàu bay. Tình huống phù hợp nhất với nhóm nào?
-ĐÁP ÁN ĐÚNG: Sự cố mặt đất
-Câu 18: Một thùng hàng nguy hiểm bị rò rỉ trong quá trình bốc dỡ, hơi hóa chất lan sang khu vực làm việc và đe dọa sức khỏe nhân viên. Phân loại trực tiếp nhất là gì?
-ĐÁP ÁN ĐÚNG: Sự cố đổ vỡ hàng nguy hiểm
-Câu 19: Khi tình huống vượt quá phạm vi xử lý thông thường và cần phối hợp với Ban Chỉ đạo phòng, chống khủng bố cùng Ban Chỉ huy phòng thủ dân sự địa phương, chủ thể nào có vai trò làm việc trực tiếp?
-ĐÁP ÁN ĐÚNG: Giám đốc cảng hàng không
-Câu 20: Trong giai đoạn đầu, Đơn vị điều hành sân bay tiếp nhận tin về tàu bay nghi ngờ hỏng càng. Chuỗi hành động nào phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Tiếp nhận thông tin, xác định cấp độ, phối hợp bay thông trường khi cần và thực hiện báo động theo lệnh
-Câu 21: Trong trường hợp bay thông trường để quan sát càng tàu bay, phương án phối hợp nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Tổ bay, Đài kiểm soát không lưu và đơn vị kỹ thuật phối hợp, sử dụng phương tiện quan sát thích hợp
-Câu 22: Sau tai nạn, cơ quan có thẩm quyền yêu cầu tạm thời đóng một phần sân bay. Đơn vị điều hành sân bay phải làm gì?
-ĐÁP ÁN ĐÚNG: Phối hợp triển khai việc đóng, mở theo yêu cầu của cơ quan có thẩm quyền
-Câu 23: Trong xử lý hiện trường, nhiệm vụ nào không thuộc Đơn vị điều hành sân bay? (a. Tổ chức sơ cứu, phân loại và đưa nạn nhân đi bệnh viện, b. Thống kê nạn nhân để báo cáo chỉ huy, c. Quyết định pháp lý cuối cùng về công bố đóng cửa sân bay, d. Thu thập thông tin, tài liệu và lưu trữ hồ sơ)
-ĐÁP ÁN ĐÚNG: Quyết định pháp lý cuối cùng về công bố đóng cửa sân bay
-Câu 24: Sau sơ tán, một nhóm hành khách không bị thương cần nơi nghỉ, nước uống, chiếu sáng, điều hòa và phương tiện liên lạc. Đơn vị nào chịu trách nhiệm trực tiếp nhất?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác ga
-Câu 25: Đám cháy xảy ra trong nhà ga. Việc cô lập nguồn điện và khí gas tại khu vực cháy thuộc nhóm nhiệm vụ nào?
-ĐÁP ÁN ĐÚNG: Kỹ thuật và cô lập an toàn của đơn vị khai thác ga
-Câu 26: Lực lượng cứu hộ cần một tuyến tiếp cận tạm thời trong khu bay và một nhà bạt để làm cơ sở hoạt động. Đơn vị nào phù hợp nhất để chủ trì bố trí?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác khu bay
-Câu 27: Sau tai nạn, đường lăn và đèn tín hiệu bị hư hỏng do tàu bay. Nhiệm vụ khôi phục ban đầu thuộc đơn vị nào?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác khu bay
-Câu 28: Nội dung phát ngôn báo chí sau sự cố nên được triển khai theo cách nào?
-ĐÁP ÁN ĐÚNG: Phòng Văn phòng hỗ trợ Giám đốc, dự thảo thông cáo theo chỉ đạo
-Câu 29: Đơn vị nào chịu trách nhiệm tiếp đón thân nhân hành khách của chuyến bay khẩn nguy?
-ĐÁP ÁN ĐÚNG: Văn phòng cảng phối hợp hãng hàng không tổ chức tiếp đón
-Câu 30: Đơn vị nào có nhiệm vụ gồm kiểm tra tính sẵn sàng thiết bị, quay phim chụp ảnh, thu thập chứng cứ và làm thư ký họp bình giảng?
-ĐÁP ÁN ĐÚNG: Phòng An toàn và Kiểm soát chất lượng
-Câu 31: Chi phí khẩn nguy đã phát sinh và cần thanh quyết toán với hãng hàng không. Đơn vị nào chịu trách nhiệm trực tiếp nhất?
-ĐÁP ÁN ĐÚNG: Phòng Tài chính – Kế toán
-Câu 32: Cơ quan nào vừa là đầu mối liên lạc chính thức với Cục Hàng không Việt Nam, vừa có thẩm quyền quyết định hoặc chủ động việc tạm thời đóng, mở sân bay theo pháp luật?
-ĐÁP ÁN ĐÚNG: Cảng vụ hàng không
-Câu 33: Tại Trung tâm khẩn nguy, khi cần duy trì liên lạc trực tiếp với tổ bay từ Trung tâm khẩn nguy, bố trí nào phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Bố trí kiểm soát viên không lưu tại Trung tâm khẩn nguy
-Câu 34: Tàu bay thực hiện bay thông trường để đánh giá trục trặc càng. Đơn vị quản lý bay có trách nhiệm nào?
-ĐÁP ÁN ĐÚNG: Thông báo kênh bộ đàm, phối hợp kỹ thuật quan sát và điều hành ưu tiên hạ cánh an toàn
-Câu 35: Danh sách tổ bay, hành khách, và tình trạng thiết bị an toàn là những hồ sơ mà hãng hàng không phải ưu tiên cung cấp để hỗ trợ cứu nạn?
-ĐÁP ÁN ĐÚNG: Đúng (hoặc Sai theo slide - lưu ý: đáp án trong slide ghi Sai cho câu này, sẽ giữ nguyên theo hình ảnh)
-Câu 36: Trên tàu bay gặp nạn có hàng nguy hiểm. Hành động nào phải thực hiện sớm nhất trong chuỗi báo động?
-ĐÁP ÁN ĐÚNG: Thông báo hàng nguy hiểm cho Đài kiểm soát không lưu
-Câu 37: Một hành khách bị thương được chuyển đến bệnh viện. Hãng hàng không phải tổ chức theo dõi như thế nào?
-ĐÁP ÁN ĐÚNG: Cử người đi theo xe cấp cứu để theo dõi, thống kê tình trạng nạn nhân
-Câu 38: Hãng hàng không có tàu bay khẩn nguy chỉ định người phát ngôn chính thức để trả lời báo chí và công bố chính sách hỗ trợ?
-ĐÁP ÁN ĐÚNG: Đúng
-Câu 39: Hộp đen FDR/CVR sau tai nạn phải được xử lý theo nguyên tắc nào?
-ĐÁP ÁN ĐÚNG: Đơn vị kỹ thuật hoặc hãng phối hợp bảo quản và bàn giao cho cơ quan chức năng sớm nhất có thể
-Câu 40: Sau khi hành khách đã rời tàu bay, đơn vị phục vụ mặt đất phải ưu tiên chuỗi nhiệm vụ nào?
-ĐÁP ÁN ĐÚNG: Sơ tán khách và hàng hóa; hướng dẫn tại khu tiếp nhận; cung cấp danh sách, tài liệu và chứng cứ phục vụ điều tra
-Câu 41: Khi lực lượng cứu nạn cần xác định vị trí cưa cắt khẩn cấp trên thân tàu bay, đơn vị nào phải cung cấp sơ đồ kỹ thuật và chỉ dẫn?
-ĐÁP ÁN ĐÚNG: Đơn vị sửa chữa, bảo dưỡng tàu bay
-Câu 42: Hàng nguy hiểm đã được đưa khỏi hiện trường nhưng cần tập kết, giám sát vận chuyển và cách ly. Đơn vị phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Đơn vị Kho hàng
-Câu 43: Đơn vị nào Duy trì trật tự, kiểm soát việc ghi hình và ngăn rò rỉ thông tin?
-ĐÁP ÁN ĐÚNG: Lực lượng kiểm soát An ninh hàng không
-Câu 44: Nhiệm vụ nào thể hiện rõ nhất vai trò “phong tỏa nhưng vẫn bảo đảm cứu nạn” của lực lượng kiểm soát ANHK?
-ĐÁP ÁN ĐÚNG: Thiết lập vành đai, bảo vệ hiện trường, đồng thời hướng dẫn lực lượng ứng cứu ra vào theo quy định
-Câu 45: Lực lượng cứu nạn cần di chuyển quanh ranh giới sân bay để tiếp cận xử lý khẩn cấp. Tuyến đường phù hợp nhất là gì?
-ĐÁP ÁN ĐÚNG: Tuyến đường vành đai
-Câu 46: Trường hợp cần cơ động lực lượng trực tiếp trong khu vực hoạt động bay, hạ tầng nào có thể được sử dụng theo phương án điều hành?
-ĐÁP ÁN ĐÚNG: Hệ thống đường lăn và đường cất hạ cánh, khi được kiểm soát và điều hành phù hợp
-Câu 47: Cơ sở nào không được xem là một trong những nhóm trang thiết bị, khu vực tối thiểu?
-ĐÁP ÁN ĐÚNG: Phòng họp báo dành cho truyền thông quốc tế
-Câu 48: Đặc điểm quan trọng nhất của khu vực xử lý bom mìn là gì?
-ĐÁP ÁN ĐÚNG: Xây bằng vật liệu chuyên dụng, ở vị trí biệt lập và cách xa công trình trọng yếu
-Câu 49: Chức năng nào phản ánh đúng nhất vai trò của Trung tâm khẩn nguy?
-ĐÁP ÁN ĐÚNG: Cơ quan chỉ đạo, chỉ huy, phối hợp điều hành các lực lượng trong và ngoài ngành hàng không tại cảng
-Câu 50: Cấu trúc chỉ huy nào đúng theo sơ đồ Trung tâm khẩn nguy?
-ĐÁP ÁN ĐÚNG: Giám đốc cảng là Chỉ huy trưởng; bên dưới có các Phó Chỉ huy trưởng và hai nhánh nội bộ – hiệp đồng
-Câu 51: Điểm khác nhau chủ yếu giữa Trung tâm khẩn nguy ở cảng cấp 1 và cảng cấp 2, cấp 3 là gì?
-ĐÁP ÁN ĐÚNG: Cảng cấp 1 thường có sở chỉ huy riêng, lực lượng chuyên trách đầy đủ; cảng nhỏ hơn có thể giao thường trực cho đơn vị điều hành hoặc trực ban và sử dụng nhiều lực lượng địa phương
-Câu 52: Sở chỉ huy dã chiến (lưu động) phải được bố trí theo nguyên tắc nào? (a. Càng gần tàu bay càng tốt..., b. Ở vị trí an toàn, quan sát tốt và ở đầu hướng gió, c. Trong nhà ga..., d. Tại vị trí tập kết...)
-ĐÁP ÁN ĐÚNG: Ở vị trí an toàn, quan sát tốt và ở đầu hướng gió
-Câu 53: Ai đảm nhiệm vai trò Chỉ huy trưởng hiện trường?
-ĐÁP ÁN ĐÚNG: Trực Giám đốc Trung tâm Điều hành sân bay
-Câu 54: Trong cứu nạn tàu bay, hành động nào thể hiện đúng nhất nhiệm vụ của lực lượng cứu nạn, cứu hộ?
-ĐÁP ÁN ĐÚNG: Dùng thiết bị chuyên dụng, cưa cắt tàu bay và mở cửa thoát hiểm để cứu người, hành lý, hàng hóa, bưu gửi
-Câu 55: Trung tâm khẩn nguy và Chỉ huy trưởng hiện trường khác nhau căn bản ở điểm nào?
-ĐÁP ÁN ĐÚNG: Trung tâm khẩn nguy chỉ đạo ở cấp chiến lược, còn Chỉ huy trưởng hiện trường điều hành tác chiến trực tiếp tại địa điểm tai nạn
-Câu 56: Một hành khách không bị thương cần ăn, nghỉ và phương tiện đi lại; thân nhân cần được tiếp nhận ở khu vực riêng. Nhóm đơn vị nào có trách nhiệm phù hợp nhất?
-ĐÁP ÁN ĐÚNG: Đơn vị khai thác ga bố trí nhu cầu thiết yếu; hãng hàng không và Văn phòng cảng phối hợp tiếp thân nhân
-Câu 57: Sau khi ứng phó khẩn nguy, việc duy trì hoạt động liên tục bao gồm những công tác như: khôi phục, kiểm tra, bổ sung?
-ĐÁP ÁN ĐÚNG: Sai (theo đáp án từ slide)
-Câu 58: Thứ tự năm bước xử lý tình huống khẩn nguy nào chính xác nhất?
-ĐÁP ÁN ĐÚNG: Tiếp nhận nguồn tin → đánh giá, phân loại → báo cáo, thông báo và triển khai → thực hiện phương án → kết thúc, tổng hợp và lưu trữ
-Câu 59: Một thông tin ban đầu về tàu bay khẩn nguy đã được tiếp nhận. Phương án xử lý tổng thể nào đúng nhất?
-ĐÁP ÁN ĐÚNG: Thu thập loại tàu bay, số hiệu chuyến bay, mức độ hỏng hóc, số người và hàng nguy hiểm; đối chiếu kế hoạch để phân loại; báo cáo, phát lệnh; thực hiện theo hệ thống chỉ huy; kết thúc bằng bàn giao, báo cáo và lưu trữ chứng cứ
-Câu 60: Nghị định về cảng hàng không và bãi cất, hạ cánh có hiệu lực / số hiệu là gì?
-ĐÁP ÁN ĐÚNG: 205/2026/NĐ-CP
-Câu 61: Việc điều tra sự cố, tai nạn liên quan đến tàu bay dân dụng được quy định tại Nghị định nào?
-ĐÁP ÁN ĐÚNG: 221/2026/NĐ-CP
-Câu 62: Đại diện lãnh đạo Công an cửa khẩu là Phó chỉ huy trưởng Trung tâm khẩn nguy sân bay?
-ĐÁP ÁN ĐÚNG: Đúng
-Câu 63: Để ứng phó các tình huống khẩn nguy tàu bay bị sự cố/tai nạn, công tác tổ chức ứng phó khẩn nguy tại các cảng hàng không, sân bay được tổ chức như thế nào?
-ĐÁP ÁN ĐÚNG: Thành lập Trung tâm khẩn nguy để chỉ đạo chỉ huy ứng phó`;
-
-// ==========================================
-// 2. PARSE LOGIC (Regex, Tự động tạo đáp án nhiễu)
-// ==========================================
-let questions = [];
-let allCorrectAnswers = [];
-
-function parseData() {
-    const blocks = rawText.split(/Câu \d+:/).filter(b => b.trim() !== '');
-    
-    blocks.forEach((block, index) => {
-        const parts = block.split('ĐÁP ÁN ĐÚNG:');
-        if (parts.length < 2) return;
-        
-        let qText = parts[0].trim();
-        let correctAns = parts[1].trim();
-        let options = [];
-        
-        // Trích xuất các option A, B, C, D nếu nằm trong ngoặc của câu hỏi (VD: Câu 12)
-        const optMatch = qText.match(/\(([a-e]\.\s.*)\)/i);
-        if (optMatch) {
-            const optStr = optMatch[1];
-            const splitOpts = optStr.split(/,\s*[a-e]\.\s/i);
-            splitOpts[0] = splitOpts[0].replace(/^[a-e]\.\s/i, '');
-            options = splitOpts.map(o => o.trim());
-            qText = qText.replace(optMatch[0], '').trim(); 
-        }
-        
-        // Nếu là dạng câu hỏi Đúng/Sai (Câu 35, 38, 57, 62)
-        if ((correctAns.toLowerCase().startsWith('đúng') || correctAns.toLowerCase().startsWith('sai')) 
-             && (correctAns.length < 35)) {
-             options = ["Đúng", "Sai"];
-             correctAns = correctAns.split('(')[0].trim();
-        }
-        
-        allCorrectAnswers.push(correctAns);
-        
-        questions.push({
-            id: index + 1,
-            question: qText,
-            correct: correctAns,
-            originalOptions: options
-        });
-    });
-    
-    // Tự động thêm distractors cho các câu không có 4 options sẵn
-    questions.forEach(q => {
-        if (q.originalOptions.length === 0) {
-            let opts = [q.correct];
-            let attempts = 0;
-            while(opts.length < 4 && attempts < 100) {
-                let randomAns = allCorrectAnswers[Math.floor(Math.random() * allCorrectAnswers.length)];
-                if (!opts.includes(randomAns) && randomAns !== "Đúng" && randomAns !== "Sai") {
-                    opts.push(randomAns);
-                }
-                attempts++;
-            }
-            q.options = opts.sort(() => Math.random() - 0.5);
-        } else if (q.originalOptions.length === 2) {
-             q.options = q.originalOptions;
-        } else {
-            let hasCorrect = q.originalOptions.some(o => o.toLowerCase().includes(q.correct.toLowerCase()));
-            if (!hasCorrect) q.originalOptions[0] = q.correct;
-            q.options = q.originalOptions; 
-        }
-    });
-}
-parseData();
-
-// ==========================================
-// 3. UI STATE & APP LOGIC
-// ==========================================
-const letters = ['A', 'B', 'C', 'D', 'E'];
-let isReviewRendered = false;
-let testQuestions = [];
-let timerInterval;
-let timeLeft = 40 * 60;
-let isSubmitted = false;
-
-function switchTab(tab) {
-    document.getElementById('tab-test').classList.remove('active-tab');
-    document.getElementById('tab-review').classList.remove('active-tab');
-    document.getElementById('content-test').classList.add('hidden');
-    document.getElementById('content-review').classList.add('hidden');
-    
-    document.getElementById('tab-' + tab).classList.add('active-tab');
-    document.getElementById('content-' + tab).classList.remove('hidden');
-    
-    if (tab === 'review' && !isReviewRendered) {
-        renderReview();
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập: Nghiệp Vụ Điều Khiển Xe Ô Tô Thông Thường – 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
     }
-}
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.1;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
 
-function startTest() {
-    clearInterval(timerInterval);
-    timeLeft = 40 * 60;
-    isSubmitted = false;
-    
-    document.getElementById('test-score').classList.add('hidden');
-    document.getElementById('btn-submit').classList.remove('hidden');
-    document.getElementById('btn-submit-bottom').classList.remove('hidden');
-    document.getElementById('btn-retry').classList.add('hidden');
-    document.getElementById('btn-retry-bottom').classList.add('hidden');
-    
-    updateTimerDisplay();
-    
-    // Bốc ngẫu nhiên 40 câu
-    let shuffled = [...questions].sort(() => Math.random() - 0.5);
-    testQuestions = shuffled.slice(0, 40);
-    
-    const container = document.getElementById('test-container');
-    container.innerHTML = '';
-    
-    testQuestions.forEach((q, idx) => {
-        let html = `<div class="compact-q" id="test-q-${idx}">
-            <div class="q-title">Câu ${idx + 1}: ${q.question}</div>`;
-        q.options.forEach((opt, optIdx) => {
-            let letter = letters[optIdx];
-            html += `<label class="compact-opt hover:bg-gray-100 rounded">
-                <input type="radio" name="q-${idx}" value="${optIdx}">
-                <span><b>${letter}.</b> ${opt}</span>
-            </label>`;
-        });
-        html += `</div>`;
-        container.innerHTML += html;
-    });
-    
-    timerInterval = setInterval(() => {
-        timeLeft--;
-        updateTimerDisplay();
-        if (timeLeft <= 0) submitTest();
-    }, 1000);
-}
+    /* Super ultra-compact text line-height */
+    .ultra-compact,
+    .ultra-compact p,
+    .ultra-compact label,
+    .ultra-compact div,
+    .ultra-compact span {
+      line-height: 1.1 !important;
+    }
 
-function updateTimerDisplay() {
-    let m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
-    let s = (timeLeft % 60).toString().padStart(2, '0');
-    document.getElementById('timer').innerText = `${m}:${s}`;
-}
+    /* Enterprise Header */
+    #header-line1, #header-line2 {
+      display: inline-block;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
 
-function submitTest() {
-    if(isSubmitted) return;
-    isSubmitted = true;
-    clearInterval(timerInterval);
-    
-    document.getElementById('btn-submit').classList.add('hidden');
-    document.getElementById('btn-submit-bottom').classList.add('hidden');
-    document.getElementById('btn-retry').classList.remove('hidden');
-    document.getElementById('btn-retry-bottom').classList.remove('hidden');
-    
-    let score = 0;
-    testQuestions.forEach((q, idx) => {
-        let selected = document.querySelector(`input[name="q-${idx}"]:checked`);
-        let qDiv = document.getElementById(`test-q-${idx}`);
-        let labels = qDiv.querySelectorAll('label');
-        
-        let correctIdx = q.options.findIndex(o => o === q.correct || q.correct.includes(o) || o.includes(q.correct));
-        if(correctIdx === -1) correctIdx = 0; 
-        
-        labels.forEach(l => {
-            let inp = l.querySelector('input');
-            inp.disabled = true;
-            if(parseInt(inp.value) === correctIdx) {
-                l.classList.add('bg-green-200', 'font-bold');
-                l.innerHTML += ' <span class="text-green-700">✔️</span>';
-            }
-        });
-        
-        if (selected) {
-            if (parseInt(selected.value) === correctIdx) {
-                score++;
-            } else {
-                selected.parentElement.classList.add('bg-red-200');
-                selected.parentElement.innerHTML += ' <span class="text-red-700">✖️</span>';
-            }
-        }
-    });
-    
-    let scoreDiv = document.getElementById('test-score');
-    scoreDiv.innerText = `Điểm của bạn: ${score} / 40`;
-    scoreDiv.classList.remove('hidden');
-    
-    // Lưu LocalStorage
-    let hs = Math.max(score, localStorage.getItem('quiz_high_score_khcb') || 0);
-    localStorage.setItem('quiz_high_score_khcb', hs);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+    /* Active Tab: Nền đỏ, chữ đậm, hào quang phát sáng màu trắng thật mạnh */
+    .tab-btn {
+      transition: all 0.15s ease;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: #1e3a8a;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .tab-btn:hover:not(.tab-active) {
+      background-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .tab-active {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      border: 1.5px solid #ffffff !important;
+      box-shadow:
+        0 0 8px 2px rgba(255, 255, 255, 0.98),
+        0 0 18px 5px rgba(255, 255, 255, 0.85),
+        0 0 30px 9px rgba(255, 255, 255, 0.55) !important;
+      text-shadow:
+        0 0 6px rgba(255, 255, 255, 0.95),
+        0 0 14px rgba(255, 255, 255, 0.85) !important;
+      position: relative;
+      z-index: 5;
+    }
 
-function renderReview() {
-    const container = document.getElementById('review-container');
-    if (container.children.length > 0) return; // Fix Bug Render nhiều lần
-    
-    let renderHTML = "";
-    questions.forEach((q) => {
-        let correctIdx = q.options.findIndex(o => o === q.correct || q.correct.includes(o) || o.includes(q.correct));
-        if(correctIdx === -1) correctIdx = 0;
-        
-        let html = `<div class="compact-q review-item">
-            <div class="q-title review-text">Câu ${q.id}: ${q.question}</div>`;
-        q.options.forEach((opt, optIdx) => {
-            let letter = letters[optIdx];
-            let isCorrect = (optIdx === correctIdx);
-            let bgClass = isCorrect ? 'bg-green-100 font-bold text-gray-900 border-l-[3px] border-green-500' : 'text-gray-500 opacity-70';
-            let mark = isCorrect ? ' <span class="text-green-700">✔️</span>' : '';
-            html += `<div class="compact-opt ${bgClass} review-text pl-1">
-                <span><b>${letter}.</b> ${opt}${mark}</span>
-            </div>`;
-        });
-        html += `</div>`;
-        renderHTML += html;
-    });
-    container.innerHTML = renderHTML;
-    isReviewRendered = true;
-}
+    /* Question blocks - zero excess gap/padding */
+    .q-row {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      margin: 0;
+    }
+    .q-row:nth-child(even) {
+      background: #f8fafc;
+    }
+    .q-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #0f172a;
+      margin: 0 0 2px 0;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 1.5px 4px;
+      margin: 1px 0;
+      border-radius: 3px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .opt-label:hover {
+      background-color: #e2e8f0;
+    }
+    .opt-label input[type="radio"] {
+      margin: 2px 0 0 0;
+      flex-shrink: 0;
+      width: 13px;
+      height: 13px;
+      accent-color: #1e3a8a;
+    }
+    .opt-locked {
+      cursor: default;
+    }
+    .opt-locked:hover {
+      background-color: transparent;
+    }
+    .opt-correct {
+      background-color: #dcfce7 !important;
+      color: #14532d !important;
+      border: 1px solid #22c55e;
+      font-weight: 600;
+    }
+    .opt-wrong {
+      background-color: #fee2e2 !important;
+      color: #7f1d1d !important;
+      border: 1px solid #ef4444;
+      font-weight: 600;
+    }
+    .opt-dim {
+      color: #64748b;
+    }
 
-// Logic Lọc từ khóa realtime (KHÔNG DẤU, Highlight)
-function handleSearch() {
-    let rawKw = document.getElementById('search-box').value.trim();
-    let kw = removeAccents(rawKw.toLowerCase());
-    let items = document.querySelectorAll('.review-item');
-    
-    const removeHighlight = (el) => {
-        el.innerHTML = el.innerHTML.replace(/<span class="highlight">(.*?)<\/span>/gi, '$1');
-    };
+    /* Highlight search */
+    mark.hl {
+      background-color: #fde047;
+      color: #000000;
+      padding: 0 1px;
+      border-radius: 2px;
+    }
 
-    items.forEach(item => {
-        let texts = item.querySelectorAll('.review-text');
-        let match = false;
-        
-        texts.forEach(t => {
-            removeHighlight(t);
-            if (kw === '') return;
-            
-            let originalHTML = t.innerHTML;
-            let tempDiv = document.createElement('div');
-            tempDiv.innerHTML = originalHTML;
-            let plainText = removeAccents((tempDiv.textContent || tempDiv.innerText).toLowerCase());
-            
-            if (plainText.includes(kw)) {
-                match = true;
-                // Bôi vàng từ khóa (hỗ trợ không dấu)
-                let regexWords = rawKw.split(' ').filter(w => w).join('|');
-                if(regexWords) {
-                    let regex = new RegExp('(' + regexWords + ')', 'gi');
-                    t.innerHTML = originalHTML.replace(/(>[^<]+<|[^<>]+)/g, function(m) {
-                        if(m.startsWith('>')) return '>' + m.substring(1, m.length-1).replace(regex, '<span class="highlight">$1</span>') + '<';
-                        return m.replace(regex, '<span class="highlight">$1</span>');
-                    });
-                }
-            }
-        });
-        
-        item.style.display = (kw === '' || match) ? 'block' : 'none';
-    });
-}
+    /* Inline SVG container */
+    .q-img-wrap {
+      margin: 2px 0 3px 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      padding: 2px;
+    }
+    .q-img-wrap svg {
+      display: block;
+      height: 54px;
+      width: auto;
+      max-width: 240px;
+    }
 
-function removeAccents(str) {
-    return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
-}
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="ultra-compact">
 
-// Khởi chạy
-startTest();
-</script>
-</body>
-</html>
+  <!-- Full-width Enterprise Header -->
+  <header class="w-full bg-blue-900 text-white py-1.5 px-3 text-left shadow-sm overflow-hidden">
+    <div id="header-text-box" class="inline-flex flex-col items-start">
+      <div id="header-line1" class="text-xs uppercase tracking-normal font-medium">
+        TỔNG CÔNG TY CẢNG HÀNG KHÔNG VIỆT NAM - CTCP
+      </div>
+      <div id="header-line2" class="text-sm uppercase font-bold">
+        CẢNG HÀNG KHÔNG QUỐC TẾ CẦN THƠ
+      </div>
+      <div class="text-sm font-normal text-blue-100 leading-tight">
+        Huấn luyện Đào tạo Cảng HKQT Cần Thơ
+      </div>
+    </div>
+  </header>
+
+  <!-- Centered Desktop Container -->
+  <main class="max-w-5xl mx-auto px-1.5 pb-4">
+
+    <!-- Subject Title -->
+    <h1 class="text-center font-extrabold text-blue-950 text-base sm:text-lg my-1 leading-tight">
+      NGHIỆP VỤ ĐIỀU KHIỂN XE Ô TÔ THÔNG THƯỜNG – 2026
+    </h1>
+
+    <!-- Tabs Bar (dark background to make white halo really pop) -->
+    <div class="bg-blue-950 rounded px-2 py-2 flex items-center justify-center gap-3 mb-1">
+      <button id="tab-exam" type="button" class="tab-btn tab-active px-4 py-1 rounded text-xs sm:text-sm cursor-pointer">
+        Thi Thử (40)
+      </button>
+      <button id="tab-review" type="button" class="tab-btn px-4 py-1 rounded text-xs sm:text-sm cursor-pointer">
+        Ôn Tập (Full)
+      </button>
+    </div>
+
+    <!-- Note banner (compact, dismissible) -->
+    <div id="key-warning" class="bg-amber-50 border border-amber-400 text-amber-900 text-[11px] px-2 py-1 rounded mb-1 flex items-start justify-between gap-2">
+      <span>
+        <b>Lưu ý:</b> Đáp án mẫu hiện gán theo quy định & hình ảnh (do file đính kèm mất màu đỏ khi đọc text). Vui lòng đối chiếu lại câu <b>29–40</b> (NĐ162/123) và câu <b>3, 9, 11, 27, 47, 68, 72, 73, 80</b> với bản Word gốc. Có thể sửa nhanh bằng cách dời dấu <code>*</code> trong <code>rawData</code>.
+      </span>
+      <button type="button" onclick="document.getElementById('key-warning').remove()" class="font-bold text-amber-800 hover:text-black px-1">✕</button>
+    </div>
+
+    <!-- ==================== TAB 1: THI THỬ (40) ==================== -->
+    <section id="panel-exam">
+      <!-- Sticky Top Controls -->
+      <div class="sticky top-0 z-30 bg-white border border-slate-300 shadow-sm px-1.5 py-1 flex flex-wrap items-center justify-between gap-1 text-xs">
+        <div class="flex flex-wrap items-center gap-1">
+          <label for="exam-mode" class="font-bold text-slate-700">Bộ câu:</label>
+          <select id="exam-mode" class="border border-slate-300 rounded px-1 py-0.5 text-xs bg-slate-50 font-medium">
+            <option value="part1">Câu 1–40 (giữ thứ tự)</option>
+            <option value="part2">Câu 41–80 (giữ thứ tự)</option>
+            <option value="random40">40 câu ngẫu nhiên (xếp tăng dần)</option>
+            <option value="all80">Full 80 câu (giữ thứ tự)</option>
+          </select>
+          <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono font-bold text-blue-900">
+            ⏱ <span id="timer-display">00:00</span>
+          </span>
+          <span class="px-1.5 py-0.5 rounded bg-yellow-50 border border-yellow-300 text-amber-900 font-semibold">
+            🏆 Cao nhất: <span id="best-score">--</span>
+          </span>
+          <span id="progress-badge" class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-900 font-semibold">
+            Đã chọn: 0/40
+          </span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" data-action="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded text-xs cursor-pointer">
+            Nộp Bài
+          </button>
+          <button type="button" data-action="reset" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-2.5 py-1 rounded text-xs cursor-pointer">
+            Làm Lại
+          </button>
+          <button type="button" data-action="share" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-2 py-1 rounded text-xs cursor-pointer">
+            Chia Sẻ
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Banner -->
+      <div id="exam-result" class="hidden my-1 p-1.5 rounded border text-xs sm:text-sm font-bold text-center"></div>
+
+      <!-- Questions Container -->
+      <div id="exam-container" class="border border-slate-300 border-t-0 bg-white"></div>
+
+      <!-- Sticky Bottom Controls -->
+      <div class="sticky bottom-0 z-30 bg-white border border-slate-300 shadow-sm px-1.5 py-1 mt-1 flex flex-wrap items-center justify-between gap-1 text-xs">
+        <span class="font-semibold text-slate-700">
+          ⏱ <span id="timer-display-bottom" class="font-mono text-blue-900">00:00</span> |
+          <span id="progress-badge-bottom">Đã chọn: 0/40</span>
+        </span>
+        <div class="flex items-center gap-1">
+          <button type="button" data-action="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded text-xs cursor-pointer">
+            Nộp Bài
+          </button>
+          <button type="button" data-action="reset" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-2.5 py-1 rounded text-xs cursor-pointer">
+            Làm Lại
+          </button>
+          <button type="button" data-action="share" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-2 py-1 rounded text-xs cursor-pointer">
+            Chia Sẻ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ÔN TẬP (FULL) ==================== -->
+    <section id="panel-review" class="hidden">
+      <!-- Sticky Search Bar -->
+      <div class="sticky top-0 z-30 bg-white border border-slate-300 shadow-sm px-1.5 py-1 flex items-center gap-1.5">
+        <div class="relative flex-1">
+          <input
+            id="review-search"
+            type="text"
+            placeholder="Tìm câu hỏi / đáp án (không dấu, không phân biệt hoa thường)..."
+            class="w-full border border-slate-300 rounded px-2 py-1 text-xs sm:text-sm focus:outline-none focus:border-blue-600"
+          />
+        </div>
+        <button id="clear-search" type="button" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-2 py-1 rounded text-xs cursor-pointer">
+          Xóa
+        </button>
+        <span id="review-count" class="px-1.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-900 font-bold text-xs whitespace-nowrap">
+          80/80 câu
+        </span>
+      </div>
+
+      <!-- Review Questions Container -->
+      <div id="review-container" class="border border-slate-300 border-t-0 bg-white"></div>
+    </section>
+
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU RAW TEXT (Đặt dấu '*' trước chữ cái đáp án đúng để sửa nhanh)
+    //    KHÔNG ĐẢO THỨ TỰ CÂU HỎI - KHÔNG ĐẢO THỨ TỰ ĐÁP ÁN
+    // =========================================================================
+    const rawData = `
+Câu 1: Theo quy định của Thông tư 52, khi có tàu bay đang lăn, người, phương tiện, trang thiết bị không được di chuyển cắt ngang đường lăn và phải giữ khoảng cách an toàn tối thiểu như thế nào?
+*a. 200 m phía sau và 125 m phía trước một tàu bay đang lăn
+b. 125 m phía sau và 200 m phía trước một tàu bay đang lăn
+c. 200 m phía sau và 250 m phía trước một tàu bay đang lăn
+d. 200 m phía trước và 250 m phía sau một tàu bay đang lăn
+Câu 2: Theo quy định của Thông tư 52, khi hoạt động trong khu vực an toàn vị trí đỗ tàu bay, cầu hành khách, người, phương tiện, thiết bị phải thực hiện như thế nào khi tàu bay đang lăn vào vị trí đỗ, động cơ chính đang hoạt động, đèn chống va chạm chưa tắt?
+*a. Không được di chuyển, dừng, đỗ bên trong khu vực an toàn cho tàu bay
+b. Không được di chuyển, dừng, đỗ bên trong khu vực an toàn cho tàu bay trừ khi được phép của Đài kiểm soát tại sân
+c. Tuyệt đối không được di chuyển tại khu vực an toàn cho tàu bay.
+Câu 3: Theo quy định của Thông tư 52, khi hoạt động trong khu vực an toàn vị trí đỗ tàu bay, cầu hành khách tại vị trí trên hố van tra nạp nhiên liệu ngầm và hố van trụ nước cứu hỏa ngầm người, phương tiện, thiết bị phải thực hiện như thế nào?
+*a. Phương tiện không được dừng, đỗ trên hố van tra nạp nhiên liệu ngầm, hố van trụ nước cứu hỏa ngầm
+b. Phương tiện, thiết
